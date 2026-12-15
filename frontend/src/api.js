@@ -1,10 +1,15 @@
 const BASE = '/api'
 
 async function request(path, options = {}) {
-  const response = await fetch(`${BASE}${path}`, {
-    headers: { 'Content-Type': 'application/json' },
-    ...options,
-  })
+  let response
+  try {
+    response = await fetch(`${BASE}${path}`, {
+      headers: { 'Content-Type': 'application/json' },
+      ...options,
+    })
+  } catch {
+    throw new Error('Sunucuya ulaşılamadı. Backend çalışıyor mu?')
+  }
   if (!response.ok) {
     const body = await response.json().catch(() => null)
     const detail = body?.detail

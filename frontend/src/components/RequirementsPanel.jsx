@@ -4,7 +4,7 @@ export default function RequirementsPanel({ analysis }) {
   return (
     <ul className="req-list">
       {analysis.requirements.map((r) => (
-        <li key={r.id} className="req-card">
+        <li key={r.id} className="req">
           <div className="req-main">
             <div className="threat-top">
               <span className="id-tag">{r.id}</span>

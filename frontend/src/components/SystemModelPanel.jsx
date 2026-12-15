@@ -1,5 +1,5 @@
 import Icon from './Icon.jsx'
-import { COMPONENT_ICON, COMPONENT_TYPE } from '../labels.js'
+import { COMPONENT_TYPE } from '../labels.js'
 import { componentNames } from './util.js'
 
 export default function SystemModelPanel({ analysis }) {
@@ -11,10 +11,7 @@ export default function SystemModelPanel({ analysis }) {
       <h3 className="panel-heading">Bileşenler</h3>
       <div className="component-grid">
         {system.components.map((c) => (
-          <div key={c.id} className="component-card">
-            <span className="component-icon">
-              <Icon name={COMPONENT_ICON[c.type] ?? 'layers'} size={18} />
-            </span>
+          <div key={c.id} className="component">
             <div>
               <div className="component-head">
                 <strong>{c.name}</strong>

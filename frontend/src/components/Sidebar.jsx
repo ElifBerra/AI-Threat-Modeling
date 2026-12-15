@@ -1,4 +1,5 @@
 import Icon from './Icon.jsx'
+import Logo from './Logo.jsx'
 import { STATUS } from '../labels.js'
 
 const DAY = 24 * 60 * 60 * 1000
@@ -26,26 +27,23 @@ export default function Sidebar({ analyses, currentId, health, open, onClose, on
       <div className={`scrim ${open ? 'visible' : ''}`} onClick={onClose} aria-hidden="true" />
       <aside className={`sidebar no-print ${open ? 'open' : ''}`} aria-label="Analiz geçmişi">
         <div className="brand">
-          <span className="brand-mark">
-            <Icon name="shieldCheck" size={20} />
-          </span>
-          <span className="brand-text">
-            <strong>Tehdit Modelleme</strong>
-            <small>Yapay zekâ destekli analiz</small>
-          </span>
-          <button className="icon-btn mobile-only on-dark" onClick={onClose} aria-label="Menüyü kapat">
+          <Logo size={34} />
+          <span className="brand-name">Tehdit Modelleme</span>
+          <button className="icon-btn mobile-only" onClick={onClose} aria-label="Menüyü kapat">
             <Icon name="close" />
           </button>
         </div>
 
-        <button className="new-btn" onClick={onNew}>
-          <Icon name="plus" size={18} />
-          Yeni analiz
-        </button>
+        <div className="sidebar-head">
+          <button className="new-btn" onClick={onNew}>
+            <Icon name="plus" size={16} />
+            Yeni analiz
+          </button>
+        </div>
 
         <nav className="history">
-          {analyses.length === 0 && <p className="history-empty">Henüz analiz yok. İlk sistemini anlatarak başla.</p>}
-          {groupByDate(analyses).map((group) => (
+          {analyses.every((a) => a.status === 'off_topic') && <p className="history-empty">Henüz analiz yok.</p>}
+          {groupByDate(analyses.filter((a) => a.status !== 'off_topic')).map((group) => (
             <section key={group.label}>
               <h2 className="history-label">{group.label}</h2>
               <ul>
@@ -65,27 +63,7 @@ export default function Sidebar({ analyses, currentId, health, open, onClose, on
           ))}
         </nav>
 
-        <footer className="sidebar-footer">
-          {health ? (
-            <>
-              <div className="env-row">
-                <span className={`env-dot ${health.demo_mode ? 'amber' : health.api_key_configured ? 'green' : 'red'}`} />
-                {health.demo_mode ? 'Demo modu' : health.model}
-              </div>
-              <div className="env-row muted">
-                <Icon name="database" size={14} />
-                {health.knowledge_base.ready
-                  ? `${health.knowledge_base.cwe} CWE · ${health.knowledge_base.asvs} ASVS 5.0`
-                  : 'Bilgi tabanı yok'}
-              </div>
-            </>
-          ) : (
-            <div className="env-row muted">
-              <span className="env-dot red" />
-              Sunucuya ulaşılamıyor
-            </div>
-          )}
-        </footer>
+        {!health && <p className="sidebar-note">Sunucuya ulaşılamıyor</p>}
       </aside>
     </>
   )

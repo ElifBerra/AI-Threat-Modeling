@@ -1,21 +1,28 @@
+"""Analizi Markdown raporuna çevirir (GET /api/analyses/{id}/export/markdown)."""
+
 from app.pipeline.summary import RISK_LABELS
 from app.schemas import STRIDE_LABELS, Analysis, AnalysisStatus
 
+# Her raporun başındaki sabit uyarı ("> " Markdown'da alıntı kutusu demektir).
 WARNING = "> Bu rapor yapay zekâ desteğiyle üretilmiştir. Bulgular uzman incelemesinden geçirilmeden kullanılmamalıdır."
 
 
 def _cell(value: object) -> str:
+    """Bir değeri Markdown tablo hücresi için güvenli metne çevirir (| ve satır sonu tabloyu bozar)."""
     text = "" if value is None else str(value)
     return text.replace("|", "\\|").replace("\n", " ")
 
 
 def _table(headers: list[str], rows: list[list[object]]) -> list[str]:
+    """Başlık ve satırlardan Markdown tablosunun satırlarını üretir."""
     lines = ["| " + " | ".join(headers) + " |", "|" + "---|" * len(headers)]
     lines += ["| " + " | ".join(_cell(v) for v in row) + " |" for row in rows]
     return lines
 
 
 def to_markdown(analysis: Analysis) -> str:
+    """Tüm analizi tek bir Markdown metni olarak döndürür."""
+    # Her raporda ortak başlangıç: başlık, tarih/model, uyarı ve kullanıcının sistem tanımı.
     lines = [
         f"# Tehdit Modelleme Raporu: {analysis.title}",
         "",
@@ -29,6 +36,7 @@ def to_markdown(analysis: Analysis) -> str:
         "",
     ]
 
+    # Tamamlanmamış analizler için kısa raporlar: durum başına yalnızca ilgili bölüm yazılır.
     if analysis.status == AnalysisStatus.NEEDS_INFO:
         lines += ["## Tamamlayıcı sorular", ""] + [f"- {q}" for q in analysis.questions]
         return "\n".join(lines) + "\n"
@@ -41,9 +49,11 @@ def to_markdown(analysis: Analysis) -> str:
         lines += ["## Hata", "", f"{analysis.failed_stage}: {analysis.error}"]
         return "\n".join(lines) + "\n"
 
+    # Buradan sonrası tamamlanmış analiz. names: bileşen kimliği -> ad (tablolarda kimlik yerine ad göstermek için).
     system = analysis.system
     names = {c.id: c.name for c in system.components}
 
+    # Özet ve sistem modeli (bileşenler, veri akışları, güven sınırları, kimlik doğrulama).
     lines += ["## Özet", "", analysis.summary, "", "## Sistem modeli", ""]
     lines += _table(["Kimlik", "Bileşen", "Tür", "Açıklama"], [[c.id, c.name, c.type.value, c.description] for c in system.components])
     if system.data_flows:
@@ -57,6 +67,7 @@ def to_markdown(analysis: Analysis) -> str:
         lines += [f"- {b.name}: {', '.join(names.get(c, c) for c in b.component_ids)}" for b in system.trust_boundaries]
     lines += ["", f"Kimlik doğrulama: {system.authentication or 'belirtilmedi'}", ""]
 
+    # Tehditler: önce özet tablo, sonra her tehdidin açıklaması.
     lines += ["## Tehditler", ""]
     lines += _table(
         ["Kimlik", "Bileşen", "STRIDE", "Tehdit", "CWE", "Risk"],
@@ -70,12 +81,14 @@ def to_markdown(analysis: Analysis) -> str:
         categories = ", ".join(STRIDE_LABELS[s] for s in t.stride)
         lines += [f"**{t.id} {t.title}** ({categories}): {t.description}", ""]
 
+    # Güvenlik gereksinimleri (ASVS eşlemesiyle).
     lines += ["## Güvenlik gereksinimleri", ""]
     lines += _table(
         ["Kimlik", "Tehdit", "Gereksinim", "ASVS 5.0"],
         [[r.id, r.threat_id, r.text, r.asvs_id or "-"] for r in analysis.requirements],
     )
 
+    # Test senaryoları: her biri Gherkin kod bloğu olarak yazılır.
     lines += ["", "## Test senaryoları", ""]
     for test in analysis.tests:
         lines += [
@@ -93,17 +106,21 @@ def to_markdown(analysis: Analysis) -> str:
             "",
         ]
 
+    # İzlenebilirlik tablosu: her satır bir zincir (bileşen -> tehdit -> gereksinim -> test).
     lines += ["## İzlenebilirlik tablosu", ""]
+    # Gereksinimleri tehdit kimliğine göre grupla.
     requirements_by_threat: dict[str, list] = {}
     for r in analysis.requirements:
         requirements_by_threat.setdefault(r.threat_id, []).append(r)
     rows = []
     for t in analysis.threats:
+        # `or [None]`: tehdidin gereksinimi yoksa da satır yazılsın (boşluk "-" olarak görünür).
         for r in requirements_by_threat.get(t.id, []) or [None]:
             tests = [x.id for x in analysis.tests if r and x.requirement_id == r.id]
             rows.append([names.get(t.component_id, t.component_id), t.id, r.id if r else "-", r.asvs_id if r and r.asvs_id else "-", ", ".join(tests) or "-"])
     lines += _table(["Bileşen", "Tehdit", "Gereksinim", "ASVS", "Test"], rows)
 
+    # Doğrulama bölümü: kodun yaptığı kontrollerin sonuçları.
     v = analysis.validation
     lines += ["", "## Doğrulama", ""]
     lines.append(f"- İzlenebilirlik sorunları: {len(v.trace_issues)}")
@@ -116,6 +133,7 @@ def to_markdown(analysis: Analysis) -> str:
         lines.append("- Uygulanamaz bulunan STRIDE kategorileri:")
         lines += [f"  - {names.get(n.component_id, n.component_id)} / {n.stride.value}: {n.reason}" for n in v.not_applicable]
 
+    # Çalışma bilgisi: süre, model çağrısı, token tüketimi.
     s = analysis.stats
     lines += [
         "",

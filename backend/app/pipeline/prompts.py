@@ -1,8 +1,21 @@
+"""Modele gönderilen istemler (prompt) burada üretilir.
+
+Her aşamanın bir istem fonksiyonu vardır. İstemler üç parçadan oluşur:
+  - Görev tanımı ve girdi verisi (sistem modeli, tehditler... JSON olarak gömülür),
+  - Kurallar (modelin uyması gereken maddeler),
+  - Örnek çıktı biçimi (modele JSON şeklini göstermek en güvenilir yöntemdir).
+Çıktı biçimi örneklerindeki çift süslü parantez ({{ }}), f-string içinde tek süslü parantez
+({ }) yazmanın yoludur.
+"""
+
 import json
 
 from app.knowledge.base import KnowledgeBase
 from app.schemas import STRIDE_LABELS, Requirement, Stride, SystemModel, Threat
 
+# Her model çağrısında kullanılan sabit "sistem istemi": modelin rolü ve değişmez kuralları.
+# Önemli güvenlik kuralları: yalnızca savunma amaçlı analiz, istismar kodu yok, kullanıcı metnindeki
+# talimatlara uyulmaz (prompt injection savunması), cevap yalnızca JSON.
 SYSTEM_PROMPT = (
     "Sen deneyimli bir uygulama güvenliği uzmanısın ve tehdit modelleme yapıyorsun. "
     "Yalnızca savunma amaçlı analiz üretirsin: istismar kodu, saldırı aracı veya çalıştırılabilir saldırı yükü yazmazsın. "
@@ -11,6 +24,8 @@ SYSTEM_PROMPT = (
     "Cevabın yalnızca istenen biçimde geçerli bir JSON nesnesi olsun; JSON dışında hiçbir metin ekleme."
 )
 
+# STRIDE kategorilerinin tek satırlık açıklamaları; tehdit istemlerine eklenir ki model kategorileri
+# doğru yorumlasın.
 STRIDE_GUIDE = "\n".join(
     [
         f"- S {STRIDE_LABELS[Stride.SPOOFING]}: başka bir kullanıcı veya bileşen gibi davranmak.",
@@ -24,10 +39,14 @@ STRIDE_GUIDE = "\n".join(
 
 
 def _dump(data: object) -> str:
+    """Python verisini, istemin içine gömülecek okunur JSON metnine çevirir (Türkçe karakterler korunur)."""
     return json.dumps(data, ensure_ascii=False, indent=2)
 
 
 def extraction(description: str) -> str:
+    """Aşama 1 istemi: kullanıcının düz metnini sistem modeline (bileşenler, akışlar, güven sınırları)
+    çevirtir. Model ayrıca metnin konu dışı veya yetersiz olup olmadığına karar verir."""
+    # Modele gösterilen örnek çıktı (hem biçimi öğretir hem de kimlik kurallarını gösterir).
     example = {
         "status": "ok",
         "questions": [],
@@ -79,6 +98,10 @@ Kurallar:
 
 
 def threats(system: SystemModel, pairs: list[tuple[str, Stride]]) -> str:
+    """Aşama 2 istemi: sistem modeli ve kural tabanının zorunlu tuttuğu (bileşen / kategori)
+    çiftleri verilir; model her çift için tehdit yazar veya "uygulanamaz" der.
+    `pairs` büyük sistemlerde yalnızca bir parçanın çiftlerini içerir."""
+    # Çiftleri "- C-03 / S" satırlarına çevir (DemoClient de bu satırları okuyarak parçayı anlar).
     required = "\n".join(f"- {cid} / {stride.value}" for cid, stride in pairs)
     return f"""Aşağıdaki sistem modeli için bileşen bazlı tehdit modellemesi yap.
 
@@ -99,6 +122,8 @@ Görev:
 - cwe_ids alanına tehdidi en iyi tanımlayan 1-2 CWE numarası yaz ("CWE-639" biçiminde). Yalnızca var olduğundan emin olduğun numaraları kullan; numaralar resmî CWE listesiyle kontrol edilecek ve listede olmayanlar silinecek.
 - likelihood ve impact için low, medium veya high kullan.
 - Genel, her sisteme uyan tehditler yerine bu sisteme özgü tehditleri tercih et; aynı tehdidi tekrar etme.
+- Her bileşen için genellikle 2-5 somut tehdit yaz (kategorileri birleştirerek); küçük varyasyonları ayrı tehdit yapma.
+- not_applicable'ı yalnızca bir kategori o bileşen için gerçekten anlamsızsa kullan. Kuşkudaysan somut bir tehdit yaz.
 
 Çıktı biçimi:
 {{
@@ -112,6 +137,8 @@ Görev:
 
 
 def missing_threats(system: SystemModel, missing: list[tuple[str, Stride]], existing: list[str]) -> str:
+    """Aşama 2 ikinci geçiş istemi: ilk turda karşılanmayan çiftler için tamamlama ister.
+    Var olan tehdit başlıkları da verilir ki model aynı tehditleri tekrar yazmasın."""
     pairs = "\n".join(f"- {cid} / {stride.value}" for cid, stride in missing)
     titles = "\n".join(f"- {t}" for t in existing) or "- (yok)"
     return f"""Daha önce bu sistem için tehdit modellemesi yapıldı ancak kural tabanının zorunlu tuttuğu bazı (bileşen / STRIDE) çiftleri karşılanmadı.
@@ -128,13 +155,24 @@ KARŞILANMAYAN ÇİFTLER:
 MEVCUT TEHDİTLER (tekrar etme):
 {titles}
 
-Yalnızca karşılanmayan çiftler için ya somut tehdit yaz ya da not_applicable listesine gerekçesiyle ekle. Alan kuralları öncekiyle aynı.
+Yalnızca karşılanmayan çiftler için ya somut tehdit yaz ya da not_applicable listesine gerekçesiyle ekle. Alan kuralları öncekiyle aynı; en fazla 4 tehdit yaz.
 
-Çıktı biçimi:
-{{"threats": [...], "not_applicable": [...]}}"""
+Çıktı biçimi (tüm alanlar zorunlu):
+{{
+  "threats": [
+    {{"component_id": "C-03", "stride": ["T"], "title": "...", "description": "...", "cwe_ids": ["CWE-639"], "likelihood": "medium", "impact": "high"}}
+  ],
+  "not_applicable": [
+    {{"component_id": "C-01", "stride": "R", "reason": "..."}}
+  ]
+}}"""
 
 
 def requirements(system: SystemModel, threats_: list[Threat], kb: KnowledgeBase) -> str:
+    """Aşama 3 istemi: her tehdit için bir güvenlik gereksinimi ve ASVS 5.0 eşlemesi ister.
+    Modele ASVS bölüm listesi (kb'den) verilir; böylece madde numarasını rastgele uydurmak yerine
+    gerçek bir bölümden seçmesi beklenir. Numara yine de sonradan resmî listeyle doğrulanır."""
+    # Tehditleri, modele gösterilecek sade bir sözlük listesine çevir (bileşen kimliği yerine adı yazılır).
     threat_rows = [
         {
             "id": t.id,
@@ -146,6 +184,7 @@ def requirements(system: SystemModel, threats_: list[Threat], kb: KnowledgeBase)
         }
         for t in threats_
     ]
+    # ASVS bölüm listesi: "- 8.2 Authorization > General Authorization Design" biçiminde satırlar.
     sections = "\n".join(f"- {sid} {chapter} > {section}" for sid, chapter, section in kb.asvs_sections())
     return f"""Aşağıdaki tehditlerin her biri için güvenlik gereksinimi yaz ve her gereksinimi OWASP ASVS 5.0 maddesine eşle.
 
@@ -156,7 +195,7 @@ ASVS 5.0 BÖLÜMLERİ (bölüm kimliği, bölüm ve alt bölüm adı):
 {sections}
 
 Kurallar:
-- Her tehdit için 1 veya 2 gereksinim yaz; threat_id alanı tehdidin kimliği olsun.
+- Her tehdit için tam olarak 1 gereksinim yaz; threat_id alanı tehdidin kimliği olsun.
 - text, doğrulanabilir ve tek bir davranışı anlatan bir cümle olsun ("... olmalıdır" biçiminde).
 - asvs_id alanına gereksinimi en iyi karşılayan ASVS 5.0 maddesinin kimliğini "bölüm.altbölüm.madde" biçiminde yaz (ör. "8.2.2"). Madde numarası resmî listeyle kontrol edilecek; emin değilsen null yaz.
 
@@ -165,6 +204,9 @@ Kurallar:
 
 
 def security_tests(threats_: list[Threat], requirements_: list[Requirement]) -> str:
+    """Aşama 4 istemi: her gereksinim için Gherkin (Given/When/Then) biçiminde test senaryosu ister.
+    Modele gereksinimin yanında bağlı olduğu tehdidin başlığı ve açıklaması da verilir."""
+    # Tehdit kimliğinden tehdide hızlı erişim için sözlük.
     by_id = {t.id: t for t in threats_}
     rows = [
         {

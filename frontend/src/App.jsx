@@ -11,6 +11,7 @@ export default function App() {
   const [current, setCurrent] = useState(null)
   const [pending, setPending] = useState(null)
   const [draft, setDraft] = useState('')
+  const [answeringId, setAnsweringId] = useState(null)
   const [error, setError] = useState('')
   const [health, setHealth] = useState(null)
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -41,6 +42,7 @@ export default function App() {
   const startNew = () => {
     setCurrent(null)
     setDraft('')
+    setAnsweringId(null)
     setError('')
     setDrawerOpen(false)
     focusComposer()
@@ -49,6 +51,7 @@ export default function App() {
   const open = async (id) => {
     setError('')
     setDrawerOpen(false)
+    setAnsweringId(null)
     try {
       setCurrent(await getAnalysis(id))
     } catch (e) {
@@ -68,12 +71,14 @@ export default function App() {
   }
 
   const submit = async (description) => {
+    const replacing = answeringId
     setPending(description)
-    setCurrent(null)
     setDraft('')
     setError('')
     try {
       setCurrent(await createAnalysis(description))
+      setAnsweringId(null)
+      if (replacing) await deleteAnalysis(replacing).catch(() => {})
       refresh()
     } catch (e) {
       setError(e.message)
@@ -85,7 +90,7 @@ export default function App() {
 
   const answerQuestions = () => {
     setDraft(`${current.description}\n\nEk bilgiler:\n`)
-    setCurrent(null)
+    setAnsweringId(current.id)
     focusComposer()
   }
 
@@ -93,21 +98,18 @@ export default function App() {
   if (health?.demo_mode) {
     notices.push({
       tone: 'info',
-      icon: 'sparkle',
       text: 'Demo modu açık. Model çağrılmıyor; geçerli her sistem tanımı için aynı örnek analiz gösteriliyor.',
     })
   }
   if (health && !health.knowledge_base.ready) {
     notices.push({
       tone: 'warning',
-      icon: 'alert',
       text: 'Bilgi tabanı yüklenmemiş. backend/scripts/fetch_knowledge_base.py betiğini çalıştırın.',
     })
   }
   if (health && !health.api_key_configured && !health.demo_mode) {
     notices.push({
       tone: 'warning',
-      icon: 'alert',
       text: 'ANTHROPIC_API_KEY tanımlı değil. Anahtarı .env dosyasına ekleyin veya DEMO_MODE=true yapın.',
     })
   }
@@ -133,20 +135,17 @@ export default function App() {
             <Icon name="menu" />
           </button>
           <span className="topbar-title">{current ? current.title : pending ? 'Analiz ediliyor' : 'Yeni analiz'}</span>
-          {health?.demo_mode && <span className="pill pill-amber">Demo modu</span>}
         </header>
 
         <main className="scroll" ref={scrollRef}>
           <div className={`container ${showWelcome ? 'container-center' : ''}`}>
             {notices.map((n) => (
               <div key={n.text} className={`notice notice-${n.tone} no-print`} role="status">
-                <Icon name={n.icon} size={18} />
                 <span>{n.text}</span>
               </div>
             ))}
             {error && (
               <div className="notice notice-error no-print" role="alert">
-                <Icon name="alert" size={18} />
                 <span>{error}</span>
                 <button className="link-btn" onClick={() => setError('')}>
                   Kapat
@@ -176,14 +175,14 @@ export default function App() {
               onSubmit={submit}
               busy={Boolean(pending)}
               placeholder={
-                current
+                answeringId
+                  ? 'Soruları cevapla ve gönder…'
+                  : current
                   ? 'Başka bir sistemi anlat…'
                   : 'Sistemini anlat: bileşenler, kullanıcılar, giriş yöntemi, verilerin saklandığı yerler…'
               }
             />
-            <p className="composer-hint">
-              Sonuçlar yapay zekâ desteğiyle üretilir ve uzman incelemesi gerektirir · Göndermek için Ctrl/⌘ + Enter
-            </p>
+            <p className="composer-hint">Ctrl/⌘ + Enter ile gönder</p>
           </div>
         </div>
       </div>

@@ -1,4 +1,4 @@
-OWASP Juice Shop adlı bir çevrim içi meyve suyu mağazası. Tarayıcıda çalışan Angular tek sayfa uygulaması, Node.js ve Express ile yazılmış bir REST API'ye istek gönderiyor. Kullanıcı, ürün, sepet ve kart bilgileri SQLite veritabanında Sequelize ile tutuluyor; ürün yorumları ve siparişler MongoDB benzeri gömülü bir belge veritabanında saklanıyor.
+OWASP Juice Shop tarayıcıda çalışan Angular tek sayfa uygulaması, Node.js ve Express ile yazılmış bir REST API'ye istek gönderiyor. Kullanıcı, ürün, sepet ve kart bilgileri SQLite veritabanında Sequelize ile tutuluyor; ürün yorumları ve siparişler MongoDB benzeri gömülü bir belge veritabanında saklanıyor.
 
 Kullanıcılar e-posta ve parola ile kayıt olup giriş yapıyor, ayrıca Google hesabıyla OAuth girişi de var. Girişten sonra sunucu bir JWT üretiyor ve tarayıcı bu token'ı yerel depolamada saklayıp her istekte Authorization başlığında gönderiyor. Parolasını unutan kullanıcı güvenlik sorusunu cevaplayarak parolasını sıfırlayabiliyor.
 

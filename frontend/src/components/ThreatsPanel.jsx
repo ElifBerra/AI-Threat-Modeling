@@ -47,7 +47,7 @@ export default function ThreatsPanel({ analysis }) {
       ) : (
         <ul className="threat-list">
           {threats.map((t) => (
-            <li key={t.id} className={`threat-card risk-edge-${t.risk}`}>
+            <li key={t.id} className={`threat risk-edge-${t.risk}`}>
               <div className="threat-top">
                 <span className="id-tag">{t.id}</span>
                 <span className="threat-component">{names[t.component_id] ?? t.component_id}</span>

@@ -1,8 +1,17 @@
+# Backend'in Python bağımlılıkları (pip install -r requirements.txt)
+# Web API çatısı
 fastapi>=0.115
+# FastAPI'yi çalıştıran sunucu
 uvicorn[standard]>=0.30
+# Veri şemaları ve doğrulama
 pydantic>=2.8
+# Ayarları .env dosyasından okuma
 pydantic-settings>=2.4
+# Claude (Anthropic) API istemcisi
 anthropic>=0.40
+# PDF raporu üretimi
 reportlab>=4.0
+# Testler
 pytest>=8.0
+# FastAPI TestClient'ın ihtiyaç duyduğu HTTP istemcisi (testlerde)
 httpx>=0.27

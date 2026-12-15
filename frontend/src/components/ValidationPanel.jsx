@@ -1,13 +1,9 @@
-import Icon from './Icon.jsx'
 import { STRIDE, TRACE_KIND } from '../labels.js'
 import { componentNames } from './util.js'
 
 function Check({ title, count, okText, children }) {
   return (
     <div className={`check ${count ? 'check-warn' : 'check-ok'}`}>
-      <span className="check-icon">
-        <Icon name={count ? 'alert' : 'checkCircle'} size={18} />
-      </span>
       <div className="check-body">
         <h3>
           {title}
@@ -70,10 +66,7 @@ export default function ValidationPanel({ analysis }) {
 
       {v.not_applicable.length > 0 && (
         <div className="check check-neutral">
-          <span className="check-icon">
-            <Icon name="info" size={18} />
-          </span>
-          <div className="check-body">
+              <div className="check-body">
             <h3>Uygulanamaz bulunan STRIDE kategorileri</h3>
             <ul>
               {v.not_applicable.map((n) => (

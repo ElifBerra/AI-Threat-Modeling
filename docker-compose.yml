@@ -1,20 +1,25 @@
+# Projeyi tek komutla ayağa kaldırır:  docker compose up --build
+# Ardından tarayıcıda http://localhost:8080 adresini aç.
 services:
+  # Python/FastAPI sunucusu (analiz mantığı burada).
   backend:
-    build: ./backend
-    env_file: .env
+    build: ./backend          # imaj, backend/Dockerfile ile derlenir
+    env_file: .env            # API anahtarı ve ayarlar kökteki .env dosyasından okunur
     ports:
-      - "8000:8000"
+      - "8000:8000"           # bilgisayarın 8000 portu -> konteynerin 8000 portu
     volumes:
-      - backend-data:/app/data
-      - ./backend/knowledge_base:/app/knowledge_base
-      - ./backend/evaluation/results:/app/evaluation/results
+      - backend-data:/app/data                                      # veritabanı kalıcı olsun (konteyner silinse de kaybolmaz)
+      - ./backend/knowledge_base:/app/knowledge_base                # CWE/ASVS CSV'leri dışarıdan güncellenebilsin
+      - ./backend/evaluation/results:/app/evaluation/results        # değerlendirme çıktıları bilgisayarda görünsün
 
+  # React arayüzü, nginx ile yayınlanır; /api isteklerini backend'e iletir.
   frontend:
     build: ./frontend
     ports:
-      - "8080:80"
+      - "8080:80"             # bilgisayarın 8080 portu -> nginx'in 80 portu
     depends_on:
-      - backend
+      - backend               # önce backend başlasın
 
+# Adlandırılmış volume: Docker'ın yönettiği kalıcı depolama alanı.
 volumes:
   backend-data:

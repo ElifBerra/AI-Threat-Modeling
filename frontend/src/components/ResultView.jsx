@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { exportUrl } from '../api.js'
-import Icon from './Icon.jsx'
 import SystemModelPanel from './SystemModelPanel.jsx'
 import ThreatsPanel from './ThreatsPanel.jsx'
 import RequirementsPanel from './RequirementsPanel.jsx'
@@ -10,12 +9,12 @@ import ValidationPanel from './ValidationPanel.jsx'
 import { RISK, RISK_ORDER } from '../labels.js'
 
 const TABS = [
-  { id: 'threats', label: 'Tehditler', icon: 'alert', Panel: ThreatsPanel },
-  { id: 'system', label: 'Sistem modeli', icon: 'layers', Panel: SystemModelPanel },
-  { id: 'requirements', label: 'Gereksinimler', icon: 'list', Panel: RequirementsPanel },
-  { id: 'tests', label: 'Test senaryoları', icon: 'beaker', Panel: TestsPanel },
-  { id: 'trace', label: 'İzlenebilirlik', icon: 'link', Panel: TraceabilityPanel },
-  { id: 'validation', label: 'Doğrulama', icon: 'checkCircle', Panel: ValidationPanel },
+  { id: 'threats', label: 'Tehditler', Panel: ThreatsPanel },
+  { id: 'system', label: 'Sistem modeli', Panel: SystemModelPanel },
+  { id: 'requirements', label: 'Gereksinimler', Panel: RequirementsPanel },
+  { id: 'tests', label: 'Test senaryoları', Panel: TestsPanel },
+  { id: 'trace', label: 'İzlenebilirlik', Panel: TraceabilityPanel },
+  { id: 'validation', label: 'Doğrulama', Panel: ValidationPanel },
 ]
 
 function Stats({ stats }) {
@@ -38,16 +37,11 @@ function Stats({ stats }) {
   )
 }
 
-function StateCard({ tone, icon, title, children }) {
+function StateCard({ tone, title, children }) {
   return (
-    <section className={`state-card state-${tone}`}>
-      <span className="state-icon">
-        <Icon name={icon} size={20} />
-      </span>
-      <div className="state-body">
-        <h2>{title}</h2>
-        {children}
-      </div>
+    <section className={`state state-${tone}`}>
+      <h2>{title}</h2>
+      {children}
     </section>
   )
 }
@@ -79,7 +73,7 @@ export default function ResultView({ analysis, onAnswer }) {
 
   if (analysis.status === 'needs_info') {
     return (
-      <StateCard tone="info" icon="question" title="Biraz daha bilgi gerekiyor">
+      <StateCard tone="info" title="Biraz daha bilgi gerekiyor">
         <p>Tehditlerin doğru çıkması için şu soruları cevaplaman yardımcı olur:</p>
         <ol className="questions">
           {analysis.questions.map((q) => (
@@ -88,7 +82,6 @@ export default function ResultView({ analysis, onAnswer }) {
         </ol>
         <button className="btn btn-primary" onClick={onAnswer}>
           Cevapları ekle
-          <Icon name="arrowRight" size={16} />
         </button>
       </StateCard>
     )
@@ -96,7 +89,7 @@ export default function ResultView({ analysis, onAnswer }) {
 
   if (analysis.status === 'off_topic') {
     return (
-      <StateCard tone="warning" icon="ban" title="Konu dışı istek">
+      <StateCard tone="warning" title="Konu dışı istek">
         <p>{analysis.message}</p>
         <p className="muted">
           Analiz için bir yazılım sisteminin bileşenlerini, kullanıcılarını ve verilerini anlatan bir tanım yaz.
@@ -107,7 +100,7 @@ export default function ResultView({ analysis, onAnswer }) {
 
   if (analysis.status === 'failed') {
     return (
-      <StateCard tone="error" icon="alert" title="Analiz tamamlanamadı">
+      <StateCard tone="error" title="Analiz tamamlanamadı">
         <p>
           <strong>{analysis.failed_stage}</strong> aşamasında model çıktısı yeniden denemelere rağmen şemaya uymadı.
         </p>
@@ -120,53 +113,38 @@ export default function ResultView({ analysis, onAnswer }) {
   const validation = analysis.validation
   const issues = validation.trace_issues.length + validation.coverage_gaps.length
   const counts = [
-    ['layers', 'Bileşen', analysis.system.components.length],
-    ['alert', 'Tehdit', analysis.threats.length],
-    ['list', 'Gereksinim', analysis.requirements.length],
-    ['beaker', 'Test', analysis.tests.length],
+    ['Bileşen', analysis.system.components.length],
+    ['Tehdit', analysis.threats.length],
+    ['Gereksinim', analysis.requirements.length],
+    ['Test', analysis.tests.length],
+    ['Doğrulama sorunu', issues],
   ]
 
   return (
     <article className="result">
       <header className="result-head">
-        <div>
-          <p className="eyebrow">Tehdit modeli</p>
-          <h1 className="result-title">{analysis.title}</h1>
-        </div>
+        <h1 className="result-title">Tehdit modeli ve test senaryoları</h1>
         <div className="export no-print">
           <a className="btn btn-ghost" href={exportUrl(analysis.id, 'json')}>
-            <Icon name="download" size={16} />
-            JSON
+JSON
           </a>
           <a className="btn btn-ghost" href={exportUrl(analysis.id, 'markdown')}>
-            <Icon name="download" size={16} />
-            Markdown
+Markdown
           </a>
           <a className="btn btn-ghost" href={exportUrl(analysis.id, 'pdf')}>
-            <Icon name="download" size={16} />
-            PDF
+PDF
           </a>
         </div>
       </header>
 
-      <div className="metrics">
-        {counts.map(([icon, label, value]) => (
-          <div key={label} className="metric">
-            <span className="metric-icon">
-              <Icon name={icon} size={18} />
-            </span>
-            <span className="metric-value">{value}</span>
-            <span className="metric-label">{label}</span>
+      <dl className="metrics">
+        {counts.map(([label, value]) => (
+          <div key={label} className={label === 'Doğrulama sorunu' && value ? 'metric metric-warn' : 'metric'}>
+            <dd>{value}</dd>
+            <dt>{label}</dt>
           </div>
         ))}
-        <div className={`metric ${issues ? 'metric-warn' : 'metric-ok'}`}>
-          <span className="metric-icon">
-            <Icon name={issues ? 'alert' : 'checkCircle'} size={18} />
-          </span>
-          <span className="metric-value">{issues}</span>
-          <span className="metric-label">Doğrulama sorunu</span>
-        </div>
-      </div>
+      </dl>
 
       <RiskBar threats={analysis.threats} />
 
@@ -184,7 +162,6 @@ export default function ResultView({ analysis, onAnswer }) {
             className={`tab ${tab === t.id ? 'active' : ''}`}
             onClick={() => setTab(t.id)}
           >
-            <Icon name={t.icon} size={16} />
             {t.label}
           </button>
         ))}
@@ -204,7 +181,6 @@ export default function ResultView({ analysis, onAnswer }) {
       ))}
 
       <p className="disclaimer">
-        <Icon name="info" size={16} />
         Bu sonuçlar yapay zekâ desteğiyle üretilmiştir. Kullanmadan önce bir güvenlik uzmanının incelemesi gerekir.
       </p>
     </article>

@@ -1,3 +1,9 @@
+"""Şemalar paketi: sistemdeki tüm verilerin şekillerini tek yerden dışa açar.
+
+Bu sayede diğer dosyalar `from app.schemas.threat import Threat` yerine kısaca
+`from app.schemas import Threat` yazabilir. `__all__`, bu paketten dışarıya açılan adların listesidir.
+"""
+
 from app.schemas.analysis import (
     Analysis,
     AnalysisListItem,

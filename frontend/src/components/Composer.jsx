@@ -51,11 +51,14 @@ const Composer = forwardRef(function Composer({ value, onChange, onSubmit, busy,
       />
       <div className="composer-bar">
         <span className="composer-count">
-          {value.length > 0 && `${value.length} / ${MAX_LENGTH}`}
+          {value.trim().length > 0 && value.trim().length < MIN_LENGTH
+            ? `En az ${MIN_LENGTH} karakter yazın`
+            : value.length > 0 && `${value.length} / ${MAX_LENGTH}`}
         </span>
-        <button type="submit" className="send-btn" disabled={!canSend} aria-label="Analizi başlat">
-          {busy ? <span className="spinner" /> : <Icon name="send" size={18} />}
+        <button type="submit" className="send-btn" disabled={!canSend}>
+          {busy ? <span className="spinner" /> : null}
           <span>{busy ? 'Analiz ediliyor' : 'Analiz et'}</span>
+          {!busy && <Icon name="arrowRight" size={16} />}
         </button>
       </div>
     </form>

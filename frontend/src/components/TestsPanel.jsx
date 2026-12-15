@@ -24,7 +24,7 @@ export default function TestsPanel({ analysis }) {
   return (
     <div className="tests">
       {analysis.tests.map((t) => (
-        <article key={t.id} className="test-card">
+        <article key={t.id} className="test">
           <header className="test-head">
             <span className="id-tag">{t.id}</span>
             <h3>{t.title}</h3>
