@@ -1,3 +1,7 @@
+// Ekranda gorunen Turkce karsiliklar bu dosyada toplanir.
+// Backend Ingilizce kodlar (S, high, database gibi) dondurur, burada etikete cevrilir.
+
+// STRIDE: alti tehdit kategorisinin bas harfleri.
 export const STRIDE = {
   S: 'Kimlik sahteciliği',
   T: 'Kurcalama',
@@ -7,6 +11,7 @@ export const STRIDE = {
   E: 'Yetki yükseltme',
 }
 
+// Risk seviyeleri.
 export const RISK = {
   critical: 'Kritik',
   high: 'Yüksek',
@@ -14,10 +19,13 @@ export const RISK = {
   low: 'Düşük',
 }
 
+// Riske gore siralamada kullanilan oncelik sirasi (en ciddiden en hafife).
 export const RISK_ORDER = ['critical', 'high', 'medium', 'low']
 
+// Olasilik ve etki seviyeleri.
 export const LEVEL = { high: 'Yüksek', medium: 'Orta', low: 'Düşük' }
 
+// Sistem bilesenlerinin tur adlari.
 export const COMPONENT_TYPE = {
   actor: 'Aktör',
   frontend: 'Arayüz',
@@ -30,6 +38,7 @@ export const COMPONENT_TYPE = {
   external_service: 'Dış servis',
 }
 
+// Her bilesen turu icin kullanilacak ikon.
 export const COMPONENT_ICON = {
   actor: 'user',
   frontend: 'layers',
@@ -42,6 +51,7 @@ export const COMPONENT_ICON = {
   external_service: 'external',
 }
 
+// Analiz durumlari.
 export const STATUS = {
   completed: 'Tamamlandı',
   needs_info: 'Bilgi gerekli',
@@ -49,6 +59,7 @@ export const STATUS = {
   failed: 'Başarısız',
 }
 
+// Izlenebilirlik kontrolunde bulunabilecek sorun turleri.
 export const TRACE_KIND = {
   broken_reference: 'Kırık referans',
   threat_without_requirement: 'Gereksinimsiz tehdit',
@@ -56,6 +67,7 @@ export const TRACE_KIND = {
   requirement_without_test: 'Testsiz gereksinim',
 }
 
+// Analiz surerken ekranda gosterilen dort asama.
 export const PIPELINE_STAGES = [
   'Sistem modeli çıkarılıyor',
   'STRIDE kural tabanıyla tehditler üretiliyor',
@@ -63,6 +75,7 @@ export const PIPELINE_STAGES = [
   'Gherkin test senaryoları yazılıyor',
 ]
 
+// Karsilama ekranindaki hazir ornek sistem tanimlari.
 export const EXAMPLES = [
   {
     icon: 'user',

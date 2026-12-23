@@ -1,4 +1,4 @@
-"""API uçlarının testleri (FastAPI TestClient ile, sunucu başlatmadan)."""
+"""API uclarinin testleri (FastAPI TestClient ile, sunucu baslatmadan)."""
 
 import pytest
 
@@ -14,26 +14,26 @@ from tests.conftest import PROFILE_DESCRIPTION, FakeClient  # noqa: E402
 
 @pytest.fixture
 def client(tmp_path, kb):
-    """Geçici bir veritabanı ve sahte modelle çalışan test istemcisi.
-    dependency_overrides: FastAPI'nin Depends ile verdiği nesneleri testte sahtesiyle değiştirir."""
+    """Gecici bir veritabani ve sahte modelle calisan test istemcisi.
+    dependency_overrides: FastAPI'nin Depends ile verdigi nesneleri testte sahtesiyle degistirir."""
     store = AnalysisStore(str(tmp_path / "app.db"))
-    # Sahte model, her analize "eksik bilgi" cevabı verir (tek çağrıda biter, testi basit tutar).
+    # Sahte model, her analize "eksik bilgi" cevabi verir (tek cagrida biter, testi basit tutar).
     fake = FakeClient([{"status": "needs_info", "questions": ["Veriler nerede saklanıyor?"]}])
     main.app.dependency_overrides[main.get_store] = lambda: store
     main.app.dependency_overrides[main.get_knowledge_base] = lambda: kb
     main.app.dependency_overrides[main.get_pipeline] = lambda: Pipeline(fake, kb)
     yield TestClient(main.app)
-    main.app.dependency_overrides.clear()  # testten sonra değişiklikleri geri al
+    main.app.dependency_overrides.clear()  # testten sonra degisiklikleri geri al
 
 
 def test_health(client):
-    """Sağlık ucu, bilgi tabanının hazır olduğunu bildirmeli."""
+    """Saglik ucu, bilgi tabaninin hazir oldugunu bildirmeli."""
     body = client.get("/api/health").json()
     assert body["knowledge_base"]["ready"] is True
 
 
 def test_create_list_export(client):
-    """Bir analiz oluştur -> listede gör -> getir -> dışa aktar -> sil -> artık 404 dönmeli."""
+    """Bir analiz olustur -> listede gor -> getir -> disa aktar -> sil -> artik 404 donmeli."""
     created = client.post("/api/analyses", json={"description": PROFILE_DESCRIPTION})
     assert created.status_code == 200
     analysis = created.json()
@@ -51,5 +51,5 @@ def test_create_list_export(client):
 
 
 def test_short_description_is_rejected(client):
-    """5 karakterden kısa açıklama şema doğrulamasında reddedilmeli (422)."""
+    """5 karakterden kisa aciklama sema dogrulamasinda reddedilmeli (422)."""
     assert client.post("/api/analyses", json={"description": "kısa"}).status_code == 422

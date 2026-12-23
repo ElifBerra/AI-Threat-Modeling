@@ -1,11 +1,11 @@
-"""Modele gönderilen istemler (prompt) burada üretilir.
+"""Modele gonderilen istemler (prompt) burada uretilir.
 
-Her aşamanın bir istem fonksiyonu vardır. İstemler üç parçadan oluşur:
-  - Görev tanımı ve girdi verisi (sistem modeli, tehditler... JSON olarak gömülür),
-  - Kurallar (modelin uyması gereken maddeler),
-  - Örnek çıktı biçimi (modele JSON şeklini göstermek en güvenilir yöntemdir).
-Çıktı biçimi örneklerindeki çift süslü parantez ({{ }}), f-string içinde tek süslü parantez
-({ }) yazmanın yoludur.
+Her asamanin bir istem fonksiyonu vardir. Istemler uc parcadan olusur:
+  - Gorev tanimi ve girdi verisi (sistem modeli, tehditler... JSON olarak gomulur),
+  - Kurallar (modelin uymasi gereken maddeler),
+  - Ornek cikti bicimi (modele JSON seklini gostermek en guvenilir yontemdir).
+Cikti bicimi orneklerindeki cift suslu parantez ({{ }}), f-string icinde tek suslu parantez
+({ }) yazmanin yoludur.
 """
 
 import json
@@ -13,9 +13,9 @@ import json
 from app.knowledge.base import KnowledgeBase
 from app.schemas import STRIDE_LABELS, Requirement, Stride, SystemModel, Threat
 
-# Her model çağrısında kullanılan sabit "sistem istemi": modelin rolü ve değişmez kuralları.
-# Önemli güvenlik kuralları: yalnızca savunma amaçlı analiz, istismar kodu yok, kullanıcı metnindeki
-# talimatlara uyulmaz (prompt injection savunması), cevap yalnızca JSON.
+# Her model cagrisinda kullanilan sabit "sistem istemi": modelin rolu ve degismez kurallari.
+# Onemli guvenlik kurallari: yalnizca savunma amacli analiz, istismar kodu yok, kullanici metnindeki
+# talimatlara uyulmaz (prompt injection savunmasi), cevap yalnizca JSON.
 SYSTEM_PROMPT = (
     "Sen deneyimli bir uygulama güvenliği uzmanısın ve tehdit modelleme yapıyorsun. "
     "Yalnızca savunma amaçlı analiz üretirsin: istismar kodu, saldırı aracı veya çalıştırılabilir saldırı yükü yazmazsın. "
@@ -24,8 +24,8 @@ SYSTEM_PROMPT = (
     "Cevabın yalnızca istenen biçimde geçerli bir JSON nesnesi olsun; JSON dışında hiçbir metin ekleme."
 )
 
-# STRIDE kategorilerinin tek satırlık açıklamaları; tehdit istemlerine eklenir ki model kategorileri
-# doğru yorumlasın.
+# STRIDE kategorilerinin tek satirlik aciklamalari; tehdit istemlerine eklenir ki model kategorileri
+# dogru yorumlasin.
 STRIDE_GUIDE = "\n".join(
     [
         f"- S {STRIDE_LABELS[Stride.SPOOFING]}: başka bir kullanıcı veya bileşen gibi davranmak.",
@@ -39,14 +39,14 @@ STRIDE_GUIDE = "\n".join(
 
 
 def _dump(data: object) -> str:
-    """Python verisini, istemin içine gömülecek okunur JSON metnine çevirir (Türkçe karakterler korunur)."""
+    """Python verisini, istemin icine gomulecek okunur JSON metnine cevirir (Turkce karakterler korunur)."""
     return json.dumps(data, ensure_ascii=False, indent=2)
 
 
 def extraction(description: str) -> str:
-    """Aşama 1 istemi: kullanıcının düz metnini sistem modeline (bileşenler, akışlar, güven sınırları)
-    çevirtir. Model ayrıca metnin konu dışı veya yetersiz olup olmadığına karar verir."""
-    # Modele gösterilen örnek çıktı (hem biçimi öğretir hem de kimlik kurallarını gösterir).
+    """Asama 1 istemi: kullanicinin duz metnini sistem modeline (bilesenler, akislar, guven sinirlari)
+    cevirtir. Model ayrica metnin konu disi veya yetersiz olup olmadigina karar verir."""
+    # Modele gosterilen ornek cikti (hem bicimi ogretir hem de kimlik kurallarini gosterir).
     example = {
         "status": "ok",
         "questions": [],
@@ -98,10 +98,10 @@ Kurallar:
 
 
 def threats(system: SystemModel, pairs: list[tuple[str, Stride]]) -> str:
-    """Aşama 2 istemi: sistem modeli ve kural tabanının zorunlu tuttuğu (bileşen / kategori)
-    çiftleri verilir; model her çift için tehdit yazar veya "uygulanamaz" der.
-    `pairs` büyük sistemlerde yalnızca bir parçanın çiftlerini içerir."""
-    # Çiftleri "- C-03 / S" satırlarına çevir (DemoClient de bu satırları okuyarak parçayı anlar).
+    """Asama 2 istemi: sistem modeli ve kural tabaninin zorunlu tuttugu (bilesen / kategori)
+    ciftleri verilir; model her cift icin tehdit yazar veya "uygulanamaz" der.
+    `pairs` buyuk sistemlerde yalnizca bir parcanin ciftlerini icerir."""
+    # Ciftleri "- C-03 / S" satirlarina cevir (DemoClient de bu satirlari okuyarak parcayi anlar).
     required = "\n".join(f"- {cid} / {stride.value}" for cid, stride in pairs)
     return f"""Aşağıdaki sistem modeli için bileşen bazlı tehdit modellemesi yap.
 
@@ -137,8 +137,8 @@ Görev:
 
 
 def missing_threats(system: SystemModel, missing: list[tuple[str, Stride]], existing: list[str]) -> str:
-    """Aşama 2 ikinci geçiş istemi: ilk turda karşılanmayan çiftler için tamamlama ister.
-    Var olan tehdit başlıkları da verilir ki model aynı tehditleri tekrar yazmasın."""
+    """Asama 2 ikinci gecis istemi: ilk turda karsilanmayan ciftler icin tamamlama ister.
+    Var olan tehdit basliklari da verilir ki model ayni tehditleri tekrar yazmasin."""
     pairs = "\n".join(f"- {cid} / {stride.value}" for cid, stride in missing)
     titles = "\n".join(f"- {t}" for t in existing) or "- (yok)"
     return f"""Daha önce bu sistem için tehdit modellemesi yapıldı ancak kural tabanının zorunlu tuttuğu bazı (bileşen / STRIDE) çiftleri karşılanmadı.
@@ -169,10 +169,10 @@ Yalnızca karşılanmayan çiftler için ya somut tehdit yaz ya da not_applicabl
 
 
 def requirements(system: SystemModel, threats_: list[Threat], kb: KnowledgeBase) -> str:
-    """Aşama 3 istemi: her tehdit için bir güvenlik gereksinimi ve ASVS 5.0 eşlemesi ister.
-    Modele ASVS bölüm listesi (kb'den) verilir; böylece madde numarasını rastgele uydurmak yerine
-    gerçek bir bölümden seçmesi beklenir. Numara yine de sonradan resmî listeyle doğrulanır."""
-    # Tehditleri, modele gösterilecek sade bir sözlük listesine çevir (bileşen kimliği yerine adı yazılır).
+    """Asama 3 istemi: her tehdit icin bir guvenlik gereksinimi ve ASVS 5.0 eslemesi ister.
+    Modele ASVS bolum listesi (kb'den) verilir; boylece madde numarasini rastgele uydurmak yerine
+    gercek bir bolumden secmesi beklenir. Numara yine de sonradan resmi listeyle dogrulanir."""
+    # Tehditleri, modele gosterilecek sade bir sozluk listesine cevir (bilesen kimligi yerine adi yazilir).
     threat_rows = [
         {
             "id": t.id,
@@ -184,7 +184,7 @@ def requirements(system: SystemModel, threats_: list[Threat], kb: KnowledgeBase)
         }
         for t in threats_
     ]
-    # ASVS bölüm listesi: "- 8.2 Authorization > General Authorization Design" biçiminde satırlar.
+    # ASVS bolum listesi: "- 8.2 Authorization > General Authorization Design" biciminde satirlar.
     sections = "\n".join(f"- {sid} {chapter} > {section}" for sid, chapter, section in kb.asvs_sections())
     return f"""Aşağıdaki tehditlerin her biri için güvenlik gereksinimi yaz ve her gereksinimi OWASP ASVS 5.0 maddesine eşle.
 
@@ -204,9 +204,9 @@ Kurallar:
 
 
 def security_tests(threats_: list[Threat], requirements_: list[Requirement]) -> str:
-    """Aşama 4 istemi: her gereksinim için Gherkin (Given/When/Then) biçiminde test senaryosu ister.
-    Modele gereksinimin yanında bağlı olduğu tehdidin başlığı ve açıklaması da verilir."""
-    # Tehdit kimliğinden tehdide hızlı erişim için sözlük.
+    """Asama 4 istemi: her gereksinim icin Gherkin (Given/When/Then) biciminde test senaryosu ister.
+    Modele gereksinimin yaninda bagli oldugu tehdidin basligi ve aciklamasi da verilir."""
+    # Tehdit kimliginden tehdide hizli erisim icin sozluk.
     by_id = {t.id: t for t in threats_}
     rows = [
         {

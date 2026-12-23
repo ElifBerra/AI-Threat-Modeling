@@ -1,4 +1,4 @@
-"""Gerçek Claude bağlantısı (Anthropic API)."""
+"""Gercek Claude baglantisi (Anthropic API)."""
 
 import anthropic
 
@@ -9,28 +9,28 @@ class AnthropicClient:
     def __init__(self, api_key: str, model: str, max_tokens: int = 12000):
         self.model = model
         self.max_tokens = max_tokens
-        # timeout=180: bir çağrı 3 dakikada dönmezse vazgeç.
-        # max_retries=5: SDK'nın ağ hatalarında ve hız sınırında (429) otomatik yeniden denemesi.
-        # Bu, pipeline'daki "geçersiz çıktıyı düzelttirme" tekrarlarından (config.max_retries) bağımsızdır.
+        # timeout=180: bir cagri 3 dakikada donmezse vazgec.
+        # max_retries=5: SDK'nin ag hatalarinda ve hiz sinirinda (429) otomatik yeniden denemesi.
+        # Bu, pipeline'daki "gecersiz ciktiyi duzelttirme" tekrarlarindan (config.max_retries) bagimsizdir.
         self._client = anthropic.Anthropic(api_key=api_key, timeout=180.0, max_retries=5)
 
     def complete(self, system: str, messages: list[dict]) -> LLMResponse:
-        """Modele tek bir istek gönderir ve cevabı LLMResponse olarak döndürür."""
+        """Modele tek bir istek gonderir ve cevabi LLMResponse olarak dondurur."""
         response = self._client.messages.create(
             model=self.model,
-            max_tokens=self.max_tokens,  # cevabın en fazla uzunluğu
-            system=system,  # modelin rolü/kuralları
-            messages=messages,  # konuşma (kullanıcı istemi, gerekirse önceki cevap ve düzeltme isteği)
-            # Bu işlem şablonlu JSON üretimi. Düşünme adımı bazı çağrılarda token sınırını tüketip
-            # çıktıyı yarım bırakıyordu; kapatmak hem süreyi hem maliyeti düşürür.
+            max_tokens=self.max_tokens,  # cevabin en fazla uzunlugu
+            system=system,  # modelin rolu/kurallari
+            messages=messages,  # konusma (kullanici istemi, gerekirse onceki cevap ve duzeltme istegi)
+            # Bu islem sablonlu JSON uretimi. Dusunme adimi bazi cagrilarda token sinirini tuketip
+            # ciktiyi yarim birakiyordu; kapatmak hem sureyi hem maliyeti dusurur.
             thinking={"type": "disabled"},
-            # effort="low": modelin harcayacağı çaba düzeyi; düşük = daha hızlı ve ucuz.
+            # effort="low": modelin harcayacagi caba duzeyi; dusuk = daha hizli ve ucuz.
             output_config={"effort": "low"},
         )
-        # Model, güvenlik nedeniyle cevap vermeyi reddettiyse özel bir hata fırlat (main.py 422'ye çevirir).
+        # Model, guvenlik nedeniyle cevap vermeyi reddettiyse ozel bir hata firlat (main.py 422'ye cevirir).
         if response.stop_reason == "refusal":
             raise LLMRefusal()
-        # Cevap "bloklardan" oluşur; yalnızca metin bloklarını birleştir.
+        # Cevap "bloklardan" olusur; yalnizca metin bloklarini birlestir.
         text = "".join(block.text for block in response.content if block.type == "text")
         return LLMResponse(
             text=text,

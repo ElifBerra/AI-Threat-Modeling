@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react'
 import ResultView from './ResultView.jsx'
 import { PIPELINE_STAGES } from '../labels.js'
 
+// Her asama icin tahmini sure (saniye). Gosterge gercek ilerlemeyi degil, tahmini sureyi izler.
 const STAGE_SECONDS = 12
 
+// Analiz surerken asamalari ve gecen sureyi gosterir.
 function Progress() {
   const [elapsed, setElapsed] = useState(0)
 
@@ -36,6 +38,7 @@ function Progress() {
   )
 }
 
+// Ustte kullanicinin metni, altta ilerleme gostergesi ya da sonuc.
 export default function Conversation({ analysis, pending, onAnswer }) {
   return (
     <div className="conversation">

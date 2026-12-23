@@ -1,1 +1,1 @@
-"""Değerlendirme paketi: Juice Shop ile başarı ölçümü (evaluate.py)."""
+"""Degerlendirme paketi: Juice Shop ile basari olcumu (evaluate.py)."""

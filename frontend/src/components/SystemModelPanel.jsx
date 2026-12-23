@@ -2,6 +2,7 @@ import Icon from './Icon.jsx'
 import { COMPONENT_TYPE } from '../labels.js'
 import { componentNames } from './util.js'
 
+// Sistem modeli sekmesi: bilesenler, veri akislari, guven sinirlari ve kimlik dogrulama.
 export default function SystemModelPanel({ analysis }) {
   const system = analysis.system
   const names = componentNames(system)

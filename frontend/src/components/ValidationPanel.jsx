@@ -1,6 +1,7 @@
 import { STRIDE, TRACE_KIND } from '../labels.js'
 import { componentNames } from './util.js'
 
+// Tek bir kontrolun sonucunu 'Gecti' ya da sorun sayisiyla gosterir.
 function Check({ title, count, okText, children }) {
   return (
     <div className={`check ${count ? 'check-warn' : 'check-ok'}`}>
@@ -15,6 +16,7 @@ function Check({ title, count, okText, children }) {
   )
 }
 
+// Dogrulama sekmesi: izlenebilirlik, STRIDE kapsami ve resmi listede olmayan CWE/ASVS numaralari.
 export default function ValidationPanel({ analysis }) {
   const v = analysis.validation
   const names = componentNames(analysis.system)

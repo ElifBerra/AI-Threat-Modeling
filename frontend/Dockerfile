@@ -1,23 +1,23 @@
-# Frontend (React + Vite) için iki aşamalı (multi-stage) Docker imajı.
+# Frontend (React + Vite) icin iki asamali (multi-stage) Docker imaji.
 
-# --- Aşama 1: derleme. Node ile arayüzü derleyip statik dosyalara (dist/) çevirir. ---
+# --- Asama 1: derleme. Node ile arayuzu derleyip statik dosyalara (dist/) cevirir. ---
 FROM node:22-alpine AS build
 
 WORKDIR /app
-# Önce bağımlılık dosyaları: kod değişince paketler yeniden kurulmasın (katman önbelleği).
+# Once bagimlilik dosyalari: kod degisince paketler yeniden kurulmasin (katman onbellegi).
 COPY package*.json ./
 RUN npm install
 # Sonra kaynak kodu kopyala ve derle.
 COPY . .
 RUN npm run build
 
-# --- Aşama 2: yayın. Yalnızca derlenmiş dosyaları küçük bir nginx imajına koyar; Node son imaja girmez. ---
+# --- Asama 2: yayin. Yalnizca derlenmis dosyalari kucuk bir nginx imajina koyar; Node son imaja girmez. ---
 FROM nginx:1.27-alpine
 
-# nginx ayarı: /api isteklerini backend'e yönlendirir, diğer her şey için index.html döner.
+# nginx ayari: /api isteklerini backend'e yonlendirir, diger her sey icin index.html doner.
 COPY nginx.conf /etc/nginx/conf.d/default.conf
-# 1. aşamada derlenen dosyaları nginx'in yayın klasörüne al.
+# 1. asamada derlenen dosyalari nginx'in yayin klasorune al.
 COPY --from=build /app/dist /usr/share/nginx/html
 
-# nginx 80 portunu dinler (docker-compose bunu bilgisayarın 8080 portuna bağlar).
+# nginx 80 portunu dinler (docker-compose bunu bilgisayarin 8080 portuna baglar).
 EXPOSE 80

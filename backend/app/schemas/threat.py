@@ -1,7 +1,7 @@
-"""Tehdit şemaları ve risk hesabı.
+"""Tehdit semalari ve risk hesabi.
 
-İki aşamalı yapı: model yalnızca `ThreatDraft` (taslak) üretir. Kimlik (T-01) ve risk seviyesi
-modele bırakılmaz; kod bunları ekleyerek `Threat` (son hal) nesnesini oluşturur.
+Iki asamali yapi: model yalnizca `ThreatDraft` (taslak) uretir. Kimlik (T-01) ve risk seviyesi
+modele birakilmaz; kod bunlari ekleyerek `Threat` (son hal) nesnesini olusturur.
 """
 
 import re
@@ -11,17 +11,17 @@ from pydantic import BaseModel, Field, field_validator
 
 
 class Stride(str, Enum):
-    """STRIDE'ın altı tehdit kategorisi (değer = tek harflik kısaltma)."""
+    """STRIDE'in alti tehdit kategorisi (deger = tek harflik kisaltma)."""
 
-    SPOOFING = "S"  # kimlik sahteciliği
+    SPOOFING = "S"  # kimlik sahteciligi
     TAMPERING = "T"  # kurcalama
-    REPUDIATION = "R"  # inkâr
-    INFORMATION_DISCLOSURE = "I"  # bilgi ifşası
+    REPUDIATION = "R"  # inkar
+    INFORMATION_DISCLOSURE = "I"  # bilgi ifsasi
     DENIAL_OF_SERVICE = "D"  # hizmet engelleme
-    ELEVATION_OF_PRIVILEGE = "E"  # yetki yükseltme
+    ELEVATION_OF_PRIVILEGE = "E"  # yetki yukseltme
 
 
-# Kategorilerin raporlarda ve istemlerde görünen Türkçe (İngilizce) adları.
+# Kategorilerin raporlarda ve istemlerde gorunen Turkce (Ingilizce) adlari.
 STRIDE_LABELS = {
     Stride.SPOOFING: "Kimlik sahteciliği (Spoofing)",
     Stride.TAMPERING: "Kurcalama (Tampering)",
@@ -33,7 +33,7 @@ STRIDE_LABELS = {
 
 
 class Level(str, Enum):
-    """Olasılık ve etki için üç seviyeli ölçek (modelin verdiği değerler)."""
+    """Olasilik ve etki icin uc seviyeli olcek (modelin verdigi degerler)."""
 
     LOW = "low"
     MEDIUM = "medium"
@@ -41,7 +41,7 @@ class Level(str, Enum):
 
 
 class RiskLevel(str, Enum):
-    """Hesaplanan risk seviyesi (olasılık ve etkiden türetilir)."""
+    """Hesaplanan risk seviyesi (olasilik ve etkiden turetilir)."""
 
     LOW = "low"
     MEDIUM = "medium"
@@ -49,15 +49,15 @@ class RiskLevel(str, Enum):
     CRITICAL = "critical"
 
 
-# Seviyeleri sayıya çevirir: düşük=1, orta=2, yüksek=3.
+# Seviyeleri sayiya cevirir: dusuk=1, orta=2, yuksek=3.
 _LEVEL_SCORE = {Level.LOW: 1, Level.MEDIUM: 2, Level.HIGH: 3}
-# Geçerli CWE biçimi: "CWE-" ve ardından yalnızca rakamlar.
+# Gecerli CWE bicimi: "CWE-" ve ardindan yalnizca rakamlar.
 _CWE_PATTERN = re.compile(r"^CWE-\d+$")
 
 
 def risk_from(likelihood: Level, impact: Level) -> RiskLevel:
-    """Risk matrisi: olasılık ve etki puanları toplanır.
-    6 (yüksek+yüksek) kritik, 5 yüksek, 4 orta, 3 ve altı düşük. Aynı girdi her zaman aynı riski verir."""
+    """Risk matrisi: olasilik ve etki puanlari toplanir.
+    6 (yuksek+yuksek) kritik, 5 yuksek, 4 orta, 3 ve alti dusuk. Ayni girdi her zaman ayni riski verir."""
     score = _LEVEL_SCORE[likelihood] + _LEVEL_SCORE[impact]
     if score == 6:
         return RiskLevel.CRITICAL
@@ -69,37 +69,37 @@ def risk_from(likelihood: Level, impact: Level) -> RiskLevel:
 
 
 class ThreatDraft(BaseModel):
-    """Modelin yazdığı taslak tehdit (kimlik ve risk henüz yok)."""
+    """Modelin yazdigi taslak tehdit (kimlik ve risk henuz yok)."""
 
-    component_id: str  # tehdidin bağlı olduğu bileşen (C-xx)
+    component_id: str  # tehdidin bagli oldugu bilesen (C-xx)
     stride: list[Stride] = Field(min_length=1)  # bir tehdit birden fazla kategoriye girebilir
     title: str = Field(min_length=1)
     description: str = Field(min_length=1)
-    cwe_ids: list[str] = Field(default_factory=list)  # ilgili zafiyet türleri (resmî listeyle sonradan doğrulanır)
-    likelihood: Level  # gerçekleşme olasılığı
-    impact: Level  # gerçekleşirse etkisi
+    cwe_ids: list[str] = Field(default_factory=list)  # ilgili zafiyet turleri (resmi listeyle sonradan dogrulanir)
+    likelihood: Level  # gerceklesme olasiligi
+    impact: Level  # gerceklesirse etkisi
 
     @field_validator("cwe_ids", mode="before")
     @classmethod
     def normalize_cwe(cls, values: list) -> list[str]:
-        """CWE numaralarını tek biçime getirir. mode="before": alan doğrulanmadan önce çalışır."""
+        """CWE numaralarini tek bicime getirir. mode="before": alan dogrulanmadan once calisir."""
         result = []
         for value in values or []:
             text = str(value).strip().upper()
-            # Model yalnızca "639" yazmış olabilir; başına "CWE-" ekle.
+            # Model yalnizca "639" yazmis olabilir; basina "CWE-" ekle.
             if text.isdigit():
                 text = f"CWE-{text}"
-            # "CWE-abc", "XSS" gibi bozuk biçimleri reddet (model bu hatayla uyarılıp düzeltir).
+            # "CWE-abc", "XSS" gibi bozuk bicimleri reddet (model bu hatayla uyarilip duzeltir).
             if not _CWE_PATTERN.match(text):
                 raise ValueError(f"Geçersiz CWE biçimi: {value}")
-            # Aynı numarayı iki kez ekleme.
+            # Ayni numarayi iki kez ekleme.
             if text not in result:
                 result.append(text)
         return result
 
 
 class NotApplicable(BaseModel):
-    """Modelin "bu bileşen/kategori çifti için tehdit yok" dediği ve gerekçesini yazdığı kayıt."""
+    """Modelin "bu bilesen/kategori cifti icin tehdit yok" dedigi ve gerekcesini yazdigi kayit."""
 
     component_id: str
     stride: Stride
@@ -107,14 +107,14 @@ class NotApplicable(BaseModel):
 
 
 class ThreatGeneration(BaseModel):
-    """Tehdit aşamasında modelin döndürdüğü JSON'un kabı."""
+    """Tehdit asamasinda modelin dondurdugu JSON'un kabi."""
 
     threats: list[ThreatDraft] = Field(default_factory=list)
     not_applicable: list[NotApplicable] = Field(default_factory=list)
 
 
 class Threat(ThreatDraft):
-    """Son hal: taslağa kod tarafından verilen kimlik ve hesaplanan risk eklenmiştir."""
+    """Son hal: taslaga kod tarafindan verilen kimlik ve hesaplanan risk eklenmistir."""
 
     id: str = Field(pattern=r"^T-\d{2,}$")
     risk: RiskLevel

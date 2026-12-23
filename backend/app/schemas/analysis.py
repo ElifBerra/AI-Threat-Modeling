@@ -1,4 +1,4 @@
-"""Bir analizin tamamını ve yardımcı kayıt türlerini tanımlayan şemalar."""
+"""Bir analizin tamamini ve yardimci kayit turlerini tanimlayan semalar."""
 
 from datetime import datetime
 from enum import Enum
@@ -13,32 +13,32 @@ from app.schemas.threat import NotApplicable, Stride, Threat
 
 
 class AnalysisStatus(str, Enum):
-    """Analizin sonuç durumu."""
+    """Analizin sonuc durumu."""
 
-    COMPLETED = "completed"  # tüm aşamalar bitti
-    NEEDS_INFO = "needs_info"  # tanım yetersiz, kullanıcıya soru soruldu
-    OFF_TOPIC = "off_topic"  # metin yazılım güvenliğiyle ilgisiz
-    FAILED = "failed"  # bir aşama düzeltilemeyen hatayla durdu
+    COMPLETED = "completed"  # tum asamalar bitti
+    NEEDS_INFO = "needs_info"  # tanim yetersiz, kullaniciya soru soruldu
+    OFF_TOPIC = "off_topic"  # metin yazilim guvenligiyle ilgisiz
+    FAILED = "failed"  # bir asama duzeltilemeyen hatayla durdu
 
 
 class CoverageGap(BaseModel):
-    """Kural tabanının zorunlu tuttuğu ama ne tehdit ne "uygulanamaz" gerekçesiyle karşılanmamış çift."""
+    """Kural tabaninin zorunlu tuttugu ama ne tehdit ne "uygulanamaz" gerekcesiyle karsilanmamis cift."""
 
     component_id: str
     stride: Stride
 
 
 class RejectedReference(BaseModel):
-    """Resmî listede bulunamadığı için sonuçtan çıkarılan CWE veya ASVS numarası (modelin uydurması)."""
+    """Resmi listede bulunamadigi icin sonuctan cikarilan CWE veya ASVS numarasi (modelin uydurmasi)."""
 
-    source_id: str  # numarayı yazan tehdit/gereksinim (T-xx veya G-xx)
+    source_id: str  # numarayi yazan tehdit/gereksinim (T-xx veya G-xx)
     kind: Literal["cwe", "asvs"]
-    value: str  # modelin yazdığı numara
+    value: str  # modelin yazdigi numara
 
 
-# İzlenebilirlik kontrolünün bulabileceği sorun türleri.
+# Izlenebilirlik kontrolunun bulabilecegi sorun turleri.
 TraceIssueKind = Literal[
-    "broken_reference",  # var olmayan bir kimliğe bağlı kayıt
+    "broken_reference",  # var olmayan bir kimlige bagli kayit
     "threat_without_requirement",  # gereksinimi olmayan tehdit
     "threat_without_test",  # testi olmayan tehdit
     "requirement_without_test",  # testi olmayan gereksinim
@@ -47,12 +47,12 @@ TraceIssueKind = Literal[
 
 class TraceIssue(BaseModel):
     kind: TraceIssueKind
-    ref: str  # sorunlu kaydın kimliği
-    message: str  # kullanıcıya gösterilen açıklama
+    ref: str  # sorunlu kaydin kimligi
+    message: str  # kullaniciya gosterilen aciklama
 
 
 class Validation(BaseModel):
-    """Kod tarafından yapılan tüm doğrulamaların sonuçları (rapordaki "Doğrulama" bölümü)."""
+    """Kod tarafindan yapilan tum dogrulamalarin sonuclari (rapordaki "Dogrulama" bolumu)."""
 
     coverage_gaps: list[CoverageGap] = Field(default_factory=list)
     not_applicable: list[NotApplicable] = Field(default_factory=list)
@@ -61,7 +61,7 @@ class Validation(BaseModel):
 
 
 class RunStats(BaseModel):
-    """Çalışma istatistikleri: süre, token tüketimi, model çağrı ve yeniden deneme sayısı."""
+    """Calisma istatistikleri: sure, token tuketimi, model cagri ve yeniden deneme sayisi."""
 
     model: str
     duration_seconds: float = 0.0
@@ -72,14 +72,14 @@ class RunStats(BaseModel):
 
 
 class AnalysisResult(BaseModel):
-    """Pipeline'ın ürettiği sonuç (henüz veritabanı kimliği yok)."""
+    """Pipeline'in urettigi sonuc (henuz veritabani kimligi yok)."""
 
     status: AnalysisStatus
-    description: str  # kullanıcının yazdığı sistem tanımı
+    description: str  # kullanicinin yazdigi sistem tanimi
     questions: list[str] = Field(default_factory=list)  # needs_info durumunda sorulan sorular
-    message: str | None = None  # off_topic durumunda gösterilen sabit mesaj
+    message: str | None = None  # off_topic durumunda gosterilen sabit mesaj
     error: str | None = None  # failed durumunda hata metni
-    failed_stage: str | None = None  # failed durumunda hangi aşamada durduğu
+    failed_stage: str | None = None  # failed durumunda hangi asamada durdugu
     system: SystemModel | None = None
     threats: list[Threat] = Field(default_factory=list)
     requirements: list[Requirement] = Field(default_factory=list)
@@ -90,7 +90,7 @@ class AnalysisResult(BaseModel):
 
 
 class Analysis(AnalysisResult):
-    """Veritabanına kaydedilmiş analiz: sonuca kimlik, başlık ve oluşturulma tarihi eklenir."""
+    """Veritabanina kaydedilmis analiz: sonuca kimlik, baslik ve olusturulma tarihi eklenir."""
 
     id: int
     title: str
@@ -98,7 +98,7 @@ class Analysis(AnalysisResult):
 
 
 class AnalysisListItem(BaseModel):
-    """Geçmiş listesindeki kısa kayıt (ağır alanlar yok)."""
+    """Gecmis listesindeki kisa kayit (agir alanlar yok)."""
 
     id: int
     title: str
@@ -107,6 +107,6 @@ class AnalysisListItem(BaseModel):
 
 
 class AnalysisRequest(BaseModel):
-    """POST /api/analyses isteğinin gövdesi. Metin 5-8000 karakter olmalı, değilse FastAPI 422 döner."""
+    """POST /api/analyses isteginin govdesi. Metin 5-8000 karakter olmali, degilse FastAPI 422 doner."""
 
     description: str = Field(min_length=5, max_length=8000)

@@ -1,4 +1,4 @@
-/* Tehdit Modelleme: açık, yumuşak, yuvarlak hatlı. Gradyan yok, süs kartı yok. */
+/* Tehdit Modelleme: acik, yumusak, yuvarlak hatli. Gradyan yok, sus karti yok. */
 
 :root {
   color-scheme: dark;
@@ -128,7 +128,7 @@ a {
   font-size: 13px;
 }
 
-/* ───── Yerleşim ───── */
+/* ----- Yerlesim ----- */
 
 .app {
   display: grid;
@@ -197,7 +197,7 @@ a {
   color: var(--ink);
 }
 
-/* ───── Kenar çubuğu ───── */
+/* ----- Kenar cubugu ----- */
 
 .sidebar {
   display: flex;
@@ -349,7 +349,7 @@ a {
   display: none;
 }
 
-/* ───── Bildirimler ───── */
+/* ----- Bildirimler ----- */
 
 .notice {
   display: flex;
@@ -382,7 +382,7 @@ a {
   text-underline-offset: 3px;
 }
 
-/* ───── Karşılama ───── */
+/* ----- Karsilama ----- */
 
 .welcome h1,
 .result-title,
@@ -445,7 +445,7 @@ a {
   font-size: 14px;
 }
 
-/* ───── Giriş alanı ───── */
+/* ----- Giris alani ----- */
 
 .composer-dock {
   background: var(--surface);
@@ -557,7 +557,7 @@ a {
   }
 }
 
-/* ───── Konuşma ───── */
+/* ----- Konusma ----- */
 
 .user-text {
   max-width: 64ch;
@@ -608,7 +608,7 @@ a {
   color: var(--accent);
 }
 
-/* ───── Sonuç ───── */
+/* ----- Sonuc ----- */
 
 .result {
   margin-top: 36px;
@@ -826,7 +826,7 @@ a {
   color: var(--ink-soft);
 }
 
-/* Durum blokları */
+/* Durum bloklari */
 
 .state {
   margin-top: 36px;
@@ -882,7 +882,7 @@ a {
   white-space: pre-wrap;
 }
 
-/* ───── Filtreler ───── */
+/* ----- Filtreler ----- */
 
 .toolbar {
   display: flex;
@@ -987,7 +987,7 @@ a {
   color: var(--ink-soft);
 }
 
-/* ───── Tehditler ───── */
+/* ----- Tehditler ----- */
 
 .threat-list > li,
 .req-list > li {
@@ -1117,7 +1117,7 @@ a {
   gap: 4px 8px;
 }
 
-/* ───── Sistem modeli ───── */
+/* ----- Sistem modeli ----- */
 
 .component-grid {
   display: grid;
@@ -1149,7 +1149,7 @@ a {
   margin-top: 6px;
 }
 
-/* ───── Tablolar ───── */
+/* ----- Tablolar ----- */
 
 .table-wrap {
   overflow-x: auto;
@@ -1196,7 +1196,7 @@ td {
   font-weight: 600;
 }
 
-/* ───── Gereksinimler ───── */
+/* ----- Gereksinimler ----- */
 
 .req {
   display: grid;
@@ -1222,7 +1222,7 @@ td {
   margin-top: 8px;
 }
 
-/* ───── Testler ───── */
+/* ----- Testler ----- */
 
 .tests > .test {
   padding: 24px 0;
@@ -1278,7 +1278,7 @@ td {
   color: var(--ink-soft);
 }
 
-/* ───── Doğrulama ───── */
+/* ----- Dogrulama ----- */
 
 .check {
   padding: 18px 0;
@@ -1324,7 +1324,7 @@ td {
   margin-top: 6px;
 }
 
-/* ───── Duyarlı ───── */
+/* ----- Duyarli ----- */
 
 @media (max-width: 1100px) {
   .req {
@@ -1451,7 +1451,7 @@ td {
   }
 }
 
-/* ───── Marka ───── */
+/* ----- Marka ----- */
 
 .brand {
   display: flex;
@@ -1477,7 +1477,7 @@ td {
   filter: drop-shadow(0 8px 24px rgba(59, 108, 255, 0.45));
 }
 
-/* Boşluğu dolduran ince nokta dokusu (SVG, gradyan değil) */
+/* Boslugu dolduran ince nokta dokusu (SVG, gradyan degil) */
 .scroll {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Ccircle cx='2' cy='2' r='1.1' fill='%23ffffff' fill-opacity='0.07'/%3E%3C/svg%3E");
 }

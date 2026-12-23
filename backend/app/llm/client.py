@@ -1,8 +1,8 @@
-"""Model istemcisinin "sözleşmesi".
+"""Model istemcisinin "sozlesmesi".
 
-Pipeline hangi modelle konuştuğunu bilmez; yalnızca `LLMClient` sözleşmesine uyan bir nesneyle
-çalışır. Üç gerçek uygulama vardır: AnthropicClient (gerçek Claude), DemoClient (hazır örnek veri)
-ve testlerdeki FakeClient. Bu sayede model değiştirmek veya testte sahte model kullanmak kolaydır.
+Pipeline hangi modelle konustugunu bilmez; yalnizca `LLMClient` sozlesmesine uyan bir nesneyle
+calisir. Uc gercek uygulama vardir: AnthropicClient (gercek Claude), DemoClient (hazir ornek veri)
+ve testlerdeki FakeClient. Bu sayede model degistirmek veya testte sahte model kullanmak kolaydir.
 """
 
 from dataclasses import dataclass
@@ -10,24 +10,24 @@ from typing import Protocol
 
 
 class LLMRefusal(Exception):
-    """Model, güvenlik sınıflandırıcıları nedeniyle isteği yanıtlamadı."""
+    """Model, guvenlik siniflandiricilari nedeniyle istegi yanitlamadi."""
 
 
 @dataclass
 class LLMResponse:
-    """Bir model çağrısının sonucu: cevap metni ve harcanan token sayıları."""
+    """Bir model cagrisinin sonucu: cevap metni ve harcanan token sayilari."""
 
     text: str
-    input_tokens: int = 0  # modele gönderilen metnin token sayısı
-    output_tokens: int = 0  # modelin yazdığı metnin token sayısı
+    input_tokens: int = 0  # modele gonderilen metnin token sayisi
+    output_tokens: int = 0  # modelin yazdigi metnin token sayisi
 
 
 class LLMClient(Protocol):
-    """Protocol: "şu özelliklere sahip her nesne bir LLMClient sayılır" (kalıtım gerekmez)."""
+    """Protocol: "su ozelliklere sahip her nesne bir LLMClient sayilir" (kalitim gerekmez)."""
 
-    model: str  # modelin adı (raporlarda ve istatistiklerde görünür)
+    model: str  # modelin adi (raporlarda ve istatistiklerde gorunur)
 
     def complete(self, system: str, messages: list[dict]) -> LLMResponse:
-        # system: modelin rolünü anlatan sabit talimat; messages: konuşma geçmişi
+        # system: modelin rolunu anlatan sabit talimat; messages: konusma gecmisi
         # ([{"role": "user", "content": "..."}, ...]).
         ...

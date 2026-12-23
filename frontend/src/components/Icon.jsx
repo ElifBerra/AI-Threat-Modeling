@@ -1,3 +1,4 @@
+// Uygulamada kullanilan ikonlarin SVG cizimleri. Her ikon bir isimle cagrilir.
 const PATHS = {
   shield: <path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z" />,
   shieldCheck: (
@@ -93,6 +94,7 @@ const PATHS = {
   chevronDown: <path d="M6 9l6 6 6-6" />,
 }
 
+// Verilen isimdeki ikonu istenen boyutta cizer.
 export default function Icon({ name, size = 18, className = '', title }) {
   return (
     <svg

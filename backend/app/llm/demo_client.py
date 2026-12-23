@@ -1,8 +1,8 @@
-"""Demo modu için sahte model.
+"""Demo modu icin sahte model.
 
-Gerçek Claude'u çağırmadan, hazır örnek verilerle (bir profil uygulaması) çalışır. API anahtarı
-veya internet olmadan sunum yapmak ve testlerde pipeline'ı çalıştırmak için kullanılır.
-Gerçek istemciyle aynı `complete()` sözleşmesine uyar; pipeline farkı anlamaz.
+Gercek Claude'u cagirmadan, hazir ornek verilerle (bir profil uygulamasi) calisir. API anahtari
+veya internet olmadan sunum yapmak ve testlerde pipeline'i calistirmak icin kullanilir.
+Gercek istemciyle ayni `complete()` sozlesmesine uyar; pipeline farki anlamaz.
 """
 
 import json
@@ -11,16 +11,16 @@ import time
 
 from app.llm.client import LLMResponse
 
-# Metinde bunlardan hiçbiri geçmiyorsa demo model "konu dışı" der.
+# Metinde bunlardan hicbiri gecmiyorsa demo model "konu disi" der.
 SYSTEM_KEYWORDS = (
     "api", "veritaban", "uygulama", "sunucu", "arayüz", "servis", "web", "mobil",
     "backend", "frontend", "kullanıcı", "giriş", "database", "sistem",
 )
-# Bundan kısa açıklamalar için demo model "eksik bilgi" der ve soru sorar.
+# Bundan kisa aciklamalar icin demo model "eksik bilgi" der ve soru sorar.
 MIN_DESCRIPTION_LENGTH = 60
 
-# Demo sisteminin modeli: 5 bileşen, 4 veri akışı, 2 güven sınırı. Format, gerçek modelin
-# döndüreceği JSON ile birebir aynıdır (schemas/system_model.py).
+# Demo sisteminin modeli: 5 bilesen, 4 veri akisi, 2 guven siniri. Format, gercek modelin
+# dondurecegi JSON ile birebir aynidir (schemas/system_model.py).
 DEMO_SYSTEM = {
     "components": [
         {"id": "C-01", "name": "Kullanıcı", "type": "actor", "description": "Uygulamayı tarayıcıdan kullanan kayıtlı kişi"},
@@ -44,7 +44,7 @@ DEMO_SYSTEM = {
 
 
 def _threat(component_id, stride, title, description, cwe, likelihood, impact):
-    """Hazır tehdit kaydını ThreatDraft şemasının beklediği sözlük biçiminde kurar (okunabilirlik için)."""
+    """Hazir tehdit kaydini ThreatDraft semasinin bekledigi sozluk biciminde kurar (okunabilirlik icin)."""
     return {
         "component_id": component_id,
         "stride": stride,
@@ -56,8 +56,8 @@ def _threat(component_id, stride, title, description, cwe, likelihood, impact):
     }
 
 
-# 16 hazır tehdit. Sıra önemlidir: DEMO_REQUIREMENTS ve DEMO_TESTS aynı sırada eşleşir
-# (n. tehdit -> n. gereksinim -> n. test). test_demo_data_is_consistent bunu doğrular.
+# 16 hazir tehdit. Sira onemlidir: DEMO_REQUIREMENTS ve DEMO_TESTS ayni sirada eslesir
+# (n. tehdit -> n. gereksinim -> n. test). test_demo_data_is_consistent bunu dogrular.
 DEMO_THREATS = [
     _threat("C-02", ["T", "I"], "Profil alanlarında depolanmış XSS",
             "Kullanıcının profil adına yazdığı içerik arayüzde kaçışlanmadan gösterilirse, profili görüntüleyen diğer kullanıcıların tarayıcısında betik çalışabilir.",
@@ -109,13 +109,13 @@ DEMO_THREATS = [
             ["CWE-778"], "low", "medium"),
 ]
 
-# Kullanıcı (C-01) için "uygulanamaz" diyen hazır gerekçeler (kural tabanı S ve R ister).
+# Kullanici (C-01) icin "uygulanamaz" diyen hazir gerekceler (kural tabani S ve R ister).
 DEMO_NOT_APPLICABLE = [
     {"component_id": "C-01", "stride": "S", "reason": "Kullanıcının kimliğine bürünme tehditleri giriş ucunda (C-03) ele alındı."},
     {"component_id": "C-01", "stride": "R", "reason": "İnkâr riski API kayıtları (C-03) üzerinden ele alındı."},
 ]
 
-# Hazır gereksinimler: (metin, ASVS maddesi veya None). n. tehdidin gereksinimi n. sıradadır.
+# Hazir gereksinimler: (metin, ASVS maddesi veya None). n. tehdidin gereksinimi n. siradadir.
 DEMO_REQUIREMENTS = [
     ("Kullanıcı tarafından girilen tüm profil alanları arayüzde bağlama uygun şekilde kaçışlanarak gösterilmelidir.", None),
     ("Oturum token'ı JavaScript ile okunamayan bir konumda saklanmalı ve kısa ömürlü olmalıdır.", None),
@@ -135,7 +135,7 @@ DEMO_REQUIREMENTS = [
     ("Dosya yükleme, değiştirme ve silme işlemleri kullanıcı kimliğiyle kaydedilmelidir.", None),
 ]
 
-# Hazır test senaryoları: (başlık, given, when, then). n. gereksinimin testi n. sıradadır.
+# Hazir test senaryolari: (baslik, given, when, then). n. gereksinimin testi n. siradadir.
 DEMO_TESTS = [
     ("Profil adındaki betik çalışmaz", ["Test kullanıcısı oturum açmış"], ["Profil adına HTML etiketi içeren bir metin kaydedilir", "Profil başka bir kullanıcıyla görüntülenir"], ["Metin düz yazı olarak gösterilir", "Tarayıcıda betik çalışmaz"]),
     ("Token betik ile okunamaz", ["Kullanıcı oturum açmış"], ["Tarayıcı geliştirici konsolundan depolama alanları incelenir"], ["Oturum token'ı JavaScript ile erişilebilen alanlarda bulunmaz"]),
@@ -157,19 +157,19 @@ DEMO_TESTS = [
 
 
 def _description_from(prompt: str) -> str:
-    """İlk aşama isteminden kullanıcının sistem tanımını çıkarır (istemde üç tırnak işaretiyle çevrili metin)."""
+    """Ilk asama isteminden kullanicinin sistem tanimini cikarir (istemde uc tirnak isaretiyle cevrili metin)."""
     match = re.search(r'"""\n(.*?)\n"""', prompt, re.DOTALL)
     return match.group(1) if match else ""
 
 
 def _extraction(prompt: str) -> dict:
-    """Aşama 1 cevabı: metne bakıp off_topic, needs_info veya ok (hazır sistem modeli) döndürür."""
+    """Asama 1 cevabi: metne bakip off_topic, needs_info veya ok (hazir sistem modeli) dondurur."""
     description = _description_from(prompt)
     lowered = description.lower()
-    # Hiçbir sistem anahtar kelimesi yoksa konu dışı say.
+    # Hicbir sistem anahtar kelimesi yoksa konu disi say.
     if not any(word in lowered for word in SYSTEM_KEYWORDS):
         return {"status": "off_topic", "questions": [], "system": None}
-    # Çok kısaysa eksik bilgi say ve üç hazır soru sor.
+    # Cok kisaysa eksik bilgi say ve uc hazir soru sor.
     if len(description) < MIN_DESCRIPTION_LENGTH:
         return {
             "status": "needs_info",
@@ -184,7 +184,7 @@ def _extraction(prompt: str) -> dict:
 
 
 def _requirements() -> dict:
-    """Aşama 3 cevabı: her hazır tehdit için bir gereksinim (n. gereksinim -> T-n)."""
+    """Asama 3 cevabi: her hazir tehdit icin bir gereksinim (n. gereksinim -> T-n)."""
     return {
         "requirements": [
             {"threat_id": f"T-{index:02d}", "asvs_id": asvs, "text": text}
@@ -194,7 +194,7 @@ def _requirements() -> dict:
 
 
 def _tests() -> dict:
-    """Aşama 4 cevabı: her hazır gereksinim için bir Gherkin test senaryosu (n. test -> G-n)."""
+    """Asama 4 cevabi: her hazir gereksinim icin bir Gherkin test senaryosu (n. test -> G-n)."""
     cases = []
     for index, (title, given, when, then) in enumerate(DEMO_TESTS, start=1):
         cases.append(
@@ -215,34 +215,34 @@ class DemoClient:
     model = "demo"
 
     def __init__(self, delay_seconds: float = 0.4):
-        # Gerçek modelin bekleme hissini vermek için her çağrıda kısa bir gecikme (testlerde 0).
+        # Gercek modelin bekleme hissini vermek icin her cagrida kisa bir gecikme (testlerde 0).
         self.delay_seconds = delay_seconds
 
     def complete(self, system: str, messages: list[dict]) -> LLMResponse:
-        """İstemin ilk cümlesine bakarak hangi aşamanın istendiğini anlar ve hazır cevabı döndürür."""
+        """Istemin ilk cumlesine bakarak hangi asamanin istendigini anlar ve hazir cevabi dondurur."""
         time.sleep(self.delay_seconds)
         prompt = messages[0]["content"]
         if prompt.startswith("Aşağıdaki yazılım sistemi tanımını"):
-            # Aşama 1: sistem modeli çıkarımı
+            # Asama 1: sistem modeli cikarimi
             payload = _extraction(prompt)
         elif prompt.startswith("Aşağıdaki sistem modeli için"):
-            # Aşama 2: tehditler. Büyük sistemlerde istem parçalıdır; yalnızca istemdeki
-            # bileşen kimliklerine ("- C-03 / S" satırları) ait tehditleri döndür.
+            # Asama 2: tehditler. Buyuk sistemlerde istem parcalidir; yalnizca istemdeki
+            # bilesen kimliklerine ("- C-03 / S" satirlari) ait tehditleri dondur.
             components = set(re.findall(r"^- (C-\d+) / ", prompt, re.M))
             payload = {
                 "threats": [t for t in DEMO_THREATS if t["component_id"] in components],
                 "not_applicable": [n for n in DEMO_NOT_APPLICABLE if n["component_id"] in components],
             }
         elif prompt.startswith("Daha önce bu sistem için"):
-            # Eksik çiftler için ikinci geçiş: demo verisi her çifti zaten karşıladığı için boş döner.
+            # Eksik ciftler icin ikinci gecis: demo verisi her cifti zaten karsiladigi icin bos doner.
             payload = {"threats": [], "not_applicable": []}
         elif prompt.startswith("Aşağıdaki tehditlerin"):
-            # Aşama 3: gereksinimler. İstemdeki tehdit kimliklerine ("id": "T-03") ait olanları döndür.
+            # Asama 3: gereksinimler. Istemdeki tehdit kimliklerine ("id": "T-03") ait olanlari dondur.
             threat_ids = set(re.findall(r'"id":\s*"(T-\d+)"', prompt))
             payload = {"requirements": [r for r in _requirements()["requirements"] if r["threat_id"] in threat_ids]}
         else:
-            # Aşama 4: testler. İstemdeki gereksinim kimliklerini al. "Kurallar:" öncesine bakılır,
-            # çünkü kuralların altındaki çıktı örneği de "G-01" içerir ve yanlış eşleşme yaratırdı.
+            # Asama 4: testler. Istemdeki gereksinim kimliklerini al. "Kurallar:" oncesine bakilir,
+            # cunku kurallarin altindaki cikti ornegi de "G-01" icerir ve yanlis eslesme yaratirdi.
             requirement_ids = set(re.findall(r'"requirement_id":\s*"(G-\d+)"', prompt.split("Kurallar:")[0]))
             payload = {"test_cases": [t for t in _tests()["test_cases"] if t["requirement_id"] in requirement_ids]}
         return LLMResponse(text=json.dumps(payload, ensure_ascii=False))

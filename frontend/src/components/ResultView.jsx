@@ -1,3 +1,4 @@
+// Sonuc ekrani: analizin durumuna gore soru, uyari, hata ya da tam rapor gosterir.
 import { useState } from 'react'
 import { exportUrl } from '../api.js'
 import SystemModelPanel from './SystemModelPanel.jsx'
@@ -8,6 +9,7 @@ import TraceabilityPanel from './TraceabilityPanel.jsx'
 import ValidationPanel from './ValidationPanel.jsx'
 import { RISK, RISK_ORDER } from '../labels.js'
 
+// Rapordaki sekmeler ve her sekmenin icerigini cizen bilesen.
 const TABS = [
   { id: 'threats', label: 'Tehditler', Panel: ThreatsPanel },
   { id: 'system', label: 'Sistem modeli', Panel: SystemModelPanel },
@@ -17,6 +19,7 @@ const TABS = [
   { id: 'validation', label: 'Doğrulama', Panel: ValidationPanel },
 ]
 
+// Kullanilan model, sure, cagri ve token sayilari.
 function Stats({ stats }) {
   const items = [
     ['Model', stats.model],
@@ -37,6 +40,7 @@ function Stats({ stats }) {
   )
 }
 
+// Soru, konu disi ve hata durumlari icin ortak kutu.
 function StateCard({ tone, title, children }) {
   return (
     <section className={`state state-${tone}`}>
@@ -46,6 +50,7 @@ function StateCard({ tone, title, children }) {
   )
 }
 
+// Tehditlerin risk seviyelerine gore dagilim cubugu.
 function RiskBar({ threats }) {
   const total = threats.length || 1
   const counts = RISK_ORDER.map((risk) => [risk, threats.filter((t) => t.risk === risk).length])
@@ -71,6 +76,7 @@ function RiskBar({ threats }) {
 export default function ResultView({ analysis, onAnswer }) {
   const [tab, setTab] = useState('threats')
 
+  // 1. durum: aciklama eksik, sistem ek soru soruyor.
   if (analysis.status === 'needs_info') {
     return (
       <StateCard tone="info" title="Biraz daha bilgi gerekiyor">
@@ -87,6 +93,7 @@ export default function ResultView({ analysis, onAnswer }) {
     )
   }
 
+  // 2. durum: istek yazilim sistemiyle ilgili degil.
   if (analysis.status === 'off_topic') {
     return (
       <StateCard tone="warning" title="Konu dışı istek">
@@ -98,6 +105,7 @@ export default function ResultView({ analysis, onAnswer }) {
     )
   }
 
+  // 3. durum: model ciktisi semaya uymadi, analiz tamamlanamadi.
   if (analysis.status === 'failed') {
     return (
       <StateCard tone="error" title="Analiz tamamlanamadı">
@@ -110,6 +118,7 @@ export default function ResultView({ analysis, onAnswer }) {
     )
   }
 
+  // 4. durum: basarili analiz. Ozet sayilar hesaplanir.
   const validation = analysis.validation
   const issues = validation.trace_issues.length + validation.coverage_gaps.length
   const counts = [
@@ -124,6 +133,7 @@ export default function ResultView({ analysis, onAnswer }) {
     <article className="result">
       <header className="result-head">
         <h1 className="result-title">Tehdit modeli ve test senaryoları</h1>
+        {/* Raporu JSON, Markdown veya PDF olarak indirme baglantilari. */}
         <div className="export no-print">
           <a className="btn btn-ghost" href={exportUrl(analysis.id, 'json')}>
 JSON
@@ -151,6 +161,7 @@ PDF
       <p className="summary">{analysis.summary}</p>
       <Stats stats={analysis.stats} />
 
+      {/* Sekme dugmeleri. */}
       <div className="tabs no-print" role="tablist" aria-label="Analiz bölümleri">
         {TABS.map((t) => (
           <button
@@ -167,6 +178,7 @@ PDF
         ))}
       </div>
 
+      {/* Tum paneller cizilir, secili olmayan gizlenir (yazdirirken hepsi gorunsun diye). */}
       {TABS.map(({ id, label, Panel }) => (
         <section
           key={id}

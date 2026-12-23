@@ -2,17 +2,20 @@ import { useMemo, useState } from 'react'
 import { LEVEL, RISK, RISK_ORDER, STRIDE } from '../labels.js'
 import { componentNames, cweUrl } from './util.js'
 
+// Tehditler sekmesi: STRIDE kategorisine gore filtreleme ve riske gore siralama.
 export default function ThreatsPanel({ analysis }) {
   const names = componentNames(analysis.system)
   const [sortByRisk, setSortByRisk] = useState(true)
   const [stride, setStride] = useState('')
 
+  // Filtre veya siralama degisince liste yeniden hesaplanir.
   const threats = useMemo(() => {
     let list = analysis.threats.filter((t) => !stride || t.stride.includes(stride))
     if (sortByRisk) list = [...list].sort((a, b) => RISK_ORDER.indexOf(a.risk) - RISK_ORDER.indexOf(b.risk))
     return list
   }, [analysis.threats, sortByRisk, stride])
 
+  // Her STRIDE harfinde kac tehdit oldugunu sayar.
   const countFor = (key) => analysis.threats.filter((t) => t.stride.includes(key)).length
 
   return (

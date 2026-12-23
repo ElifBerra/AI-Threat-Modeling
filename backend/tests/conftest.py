@@ -1,7 +1,7 @@
-"""Testlerin ortak yardımcıları (pytest bu dosyayı otomatik yükler).
+"""Testlerin ortak yardimcilari (pytest bu dosyayi otomatik yukler).
 
-Testler gerçek modeli ÇAĞIRMAZ: hazır cevap listesi veren `FakeClient` kullanılır. Böylece testler
-saniyeler içinde biter, ücretsizdir ve her seferinde aynı sonucu verir.
+Testler gercek modeli CAGIRMAZ: hazir cevap listesi veren `FakeClient` kullanilir. Boylece testler
+saniyeler icinde biter, ucretsizdir ve her seferinde ayni sonucu verir.
 """
 
 import json
@@ -12,38 +12,38 @@ import pytest
 from app.knowledge.base import KnowledgeBase
 from app.llm.client import LLMResponse
 
-# Küçük test CSV'lerinin klasörü (gerçek listeler yerine birkaç satırlık dosyalar).
+# Kucuk test CSV'lerinin klasoru (gercek listeler yerine birkac satirlik dosyalar).
 FIXTURES = Path(__file__).parent / "fixtures"
 
 
 class FakeClient:
-    """Sahte model: her çağrıda sıradaki hazır cevabı verir. Hangi çağrıda ne istendiğini de kaydeder."""
+    """Sahte model: her cagrida siradaki hazir cevabi verir. Hangi cagrida ne istendigini de kaydeder."""
 
     model = "fake-model"
 
     def __init__(self, responses: list):
-        self.responses = list(responses)  # sırayla verilecek cevaplar (sözlük veya ham metin)
-        self.calls: list[list[dict]] = []  # yapılan çağrıların konuşma kayıtları (testlerde incelenir)
+        self.responses = list(responses)  # sirayla verilecek cevaplar (sozluk veya ham metin)
+        self.calls: list[list[dict]] = []  # yapilan cagrilarin konusma kayitlari (testlerde incelenir)
 
     def complete(self, system: str, messages: list[dict]) -> LLMResponse:
         self.calls.append([dict(m) for m in messages])
-        # Hazır cevap kalmadıysa pipeline beklenenden fazla çağrı yapıyor demektir: testi başarısız say.
+        # Hazir cevap kalmadiysa pipeline beklenenden fazla cagri yapiyor demektir: testi basarisiz say.
         if not self.responses:
             raise AssertionError("Beklenenden fazla model çağrısı yapıldı")
         payload = self.responses.pop(0)
-        # Cevap sözlükse JSON metnine çevir; metinse (ör. bozuk cevap simülasyonu) olduğu gibi ver.
+        # Cevap sozlukse JSON metnine cevir; metinse (or. bozuk cevap simulasyonu) oldugu gibi ver.
         text = payload if isinstance(payload, str) else json.dumps(payload, ensure_ascii=False)
         return LLMResponse(text=text, input_tokens=100, output_tokens=50)
 
 
 @pytest.fixture
 def kb() -> KnowledgeBase:
-    """Test bilgi tabanı (fixtures/ içindeki minik CWE ve ASVS dosyaları). Testler `kb` parametresiyle alır."""
+    """Test bilgi tabani (fixtures/ icindeki minik CWE ve ASVS dosyalari). Testler `kb` parametresiyle alir."""
     return KnowledgeBase.load(FIXTURES)
 
 
 def profile_system() -> dict:
-    """Örnek sistem modeli: Kullanıcı, React arayüz, Node.js API, PostgreSQL (4 bileşen, 3 veri akışı)."""
+    """Ornek sistem modeli: Kullanici, React arayuz, Node.js API, PostgreSQL (4 bilesen, 3 veri akisi)."""
     return {
         "components": [
             {"id": "C-01", "name": "Kullanıcı", "type": "actor"},
@@ -61,7 +61,7 @@ def profile_system() -> dict:
     }
 
 
-# Testlerde kullanıcı girdisi olarak verilen örnek sistem tanımı.
+# Testlerde kullanici girdisi olarak verilen ornek sistem tanimi.
 PROFILE_DESCRIPTION = (
     "React arayüzü, Node.js API ve PostgreSQL kullanan bir profil uygulaması. "
     "Kullanıcılar JWT ile giriş yapıyor ve profillerini görüntülüyor."

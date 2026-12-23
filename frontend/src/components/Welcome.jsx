@@ -1,6 +1,7 @@
 import Logo from './Logo.jsx'
 import { EXAMPLES } from '../labels.js'
 
+// Karsilama ekrani: aciklama ve tiklayinca giris kutusuna yazilan hazir ornekler.
 export default function Welcome({ onPick }) {
   return (
     <section className="welcome">

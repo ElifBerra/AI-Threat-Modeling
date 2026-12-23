@@ -1,25 +1,25 @@
-# Projeyi tek komutla ayağa kaldırır:  docker compose up --build
-# Ardından tarayıcıda http://localhost:8080 adresini aç.
+# Projeyi tek komutla ayaga kaldirir:  docker compose up --build
+# Ardindan tarayicida http://localhost:8080 adresini ac.
 services:
-  # Python/FastAPI sunucusu (analiz mantığı burada).
+  # Python/FastAPI sunucusu (analiz mantigi burada).
   backend:
     build: ./backend          # imaj, backend/Dockerfile ile derlenir
-    env_file: .env            # API anahtarı ve ayarlar kökteki .env dosyasından okunur
+    env_file: .env            # API anahtari ve ayarlar kokteki .env dosyasindan okunur
     ports:
-      - "8000:8000"           # bilgisayarın 8000 portu -> konteynerin 8000 portu
+      - "8000:8000"           # bilgisayarin 8000 portu -> konteynerin 8000 portu
     volumes:
-      - backend-data:/app/data                                      # veritabanı kalıcı olsun (konteyner silinse de kaybolmaz)
-      - ./backend/knowledge_base:/app/knowledge_base                # CWE/ASVS CSV'leri dışarıdan güncellenebilsin
-      - ./backend/evaluation/results:/app/evaluation/results        # değerlendirme çıktıları bilgisayarda görünsün
+      - backend-data:/app/data                                      # veritabani kalici olsun (konteyner silinse de kaybolmaz)
+      - ./backend/knowledge_base:/app/knowledge_base                # CWE/ASVS CSV'leri disaridan guncellenebilsin
+      - ./backend/evaluation/results:/app/evaluation/results        # degerlendirme ciktilari bilgisayarda gorunsun
 
-  # React arayüzü, nginx ile yayınlanır; /api isteklerini backend'e iletir.
+  # React arayuzu, nginx ile yayinlanir; /api isteklerini backend'e iletir.
   frontend:
     build: ./frontend
     ports:
-      - "8080:80"             # bilgisayarın 8080 portu -> nginx'in 80 portu
+      - "8080:80"             # bilgisayarin 8080 portu -> nginx'in 80 portu
     depends_on:
-      - backend               # önce backend başlasın
+      - backend               # once backend baslasin
 
-# Adlandırılmış volume: Docker'ın yönettiği kalıcı depolama alanı.
+# Adlandirilmis volume: Docker'in yonettigi kalici depolama alani.
 volumes:
   backend-data:

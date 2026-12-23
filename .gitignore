@@ -1,18 +1,18 @@
-# Gerçek API anahtarını içerir: asla git'e girmemeli.
+# Gercek API anahtarini icerir: asla git'e girmemeli.
 .env
-# Python önbellekleri ve sanal ortamlar.
+# Python onbellekleri ve sanal ortamlar.
 __pycache__/
 *.pyc
 .pytest_cache/
 .venv/
 venv/
-# Çalışırken oluşan veritabanı (kullanıcı verisi) ve değerlendirme çıktıları.
+# Calisirken olusan veritabani (kullanici verisi) ve degerlendirme ciktilari.
 backend/data/
 *.db
 backend/evaluation/results/
-# Frontend bağımlılıkları ve derleme çıktısı (yeniden üretilebilir).
+# Frontend bagimliliklari ve derleme ciktisi (yeniden uretilebilir).
 node_modules/
 dist/
-# macOS ve editör dosyaları.
+# macOS ve editor dosyalari.
 .DS_Store
 .vscode/

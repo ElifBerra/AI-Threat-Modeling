@@ -1,4 +1,4 @@
-"""Veritabanı kaydı ve rapor çıktılarının (Markdown, PDF) testleri."""
+"""Veritabani kaydi ve rapor ciktilarinin (Markdown, PDF) testleri."""
 
 from pathlib import Path
 
@@ -13,7 +13,7 @@ from tests.test_pipeline import FIRST_THREATS, MISSING_THREATS, profile_system, 
 
 
 def completed_result(kb) -> AnalysisResult:
-    """Sahte modelle tam bir analiz çalıştırıp sonucunu döndürür (diğer testler de bunu kullanır)."""
+    """Sahte modelle tam bir analiz calistirip sonucunu dondurur (diger testler de bunu kullanir)."""
     client = FakeClient(
         [
             {"status": "ok", "system": profile_system()},
@@ -27,7 +27,7 @@ def completed_result(kb) -> AnalysisResult:
 
 
 def test_store_round_trip(tmp_path, kb):
-    """Kaydet -> oku: veri bozulmadan geri gelmeli; listeleme ve silme çalışmalı."""
+    """Kaydet -> oku: veri bozulmadan geri gelmeli; listeleme ve silme calismali."""
     store = AnalysisStore(str(tmp_path / "db" / "app.db"))
     saved = store.save(completed_result(kb))
     loaded = store.get(saved.id)
@@ -40,13 +40,13 @@ def test_store_round_trip(tmp_path, kb):
 
 
 def test_title_is_shortened():
-    """Başlık ilk dolu satırdan üretilmeli; çok uzun metin 70 karaktere kısaltılmalı."""
+    """Baslik ilk dolu satirdan uretilmeli; cok uzun metin 70 karaktere kisaltilmali."""
     assert make_title("\n  Kısa başlık\nikinci satır") == "Kısa başlık"
     assert len(make_title("x" * 200)) == 70
 
 
 def test_markdown_report_contains_chain(tmp_path, kb):
-    """Markdown raporu izlenebilirlik tablosunu, Gherkin bloklarını, reddedilen CWE'yi ve uyarıyı içermeli."""
+    """Markdown raporu izlenebilirlik tablosunu, Gherkin bloklarini, reddedilen CWE'yi ve uyariyi icermeli."""
     analysis = AnalysisStore(str(tmp_path / "app.db")).save(completed_result(kb))
     report = to_markdown(analysis)
 
@@ -59,7 +59,7 @@ def test_markdown_report_contains_chain(tmp_path, kb):
 
 
 def test_markdown_for_needs_info(tmp_path):
-    """Eksik bilgi durumundaki kısa rapor soruları listelemeli."""
+    """Eksik bilgi durumundaki kisa rapor sorulari listelemeli."""
     result = AnalysisResult(
         status=AnalysisStatus.NEEDS_INFO,
         description="Bir uygulama",
@@ -71,7 +71,7 @@ def test_markdown_for_needs_info(tmp_path):
 
 
 def test_pdf_report_is_generated(tmp_path, kb):
-    """PDF üretilebilmeli (geçerli PDF başlığı ve makul boyut). DejaVu yazı tipleri yoksa test atlanır."""
+    """PDF uretilebilmeli (gecerli PDF basligi ve makul boyut). DejaVu yazi tipleri yoksa test atlanir."""
     pytest.importorskip("reportlab")
     from app.export.pdf import to_pdf
 

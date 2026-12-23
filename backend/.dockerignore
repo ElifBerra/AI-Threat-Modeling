@@ -1,8 +1,8 @@
-# Docker imajına kopyalanmayacak dosyalar (imaj küçük kalsın, gizli veya yerel veri sızmasın).
+# Docker imajina kopyalanmayacak dosyalar (imaj kucuk kalsin, gizli veya yerel veri sizmasin).
 __pycache__
 .pytest_cache
-# Yerel veritabanı: konteynerde ayrı bir volume kullanılır.
+# Yerel veritabani: konteynerde ayri bir volume kullanilir.
 data
 evaluation/results
-# API anahtarı imajın içine girmemeli; docker-compose onu env_file ile çalışma anında verir.
+# API anahtari imajin icine girmemeli; docker-compose onu env_file ile calisma aninda verir.
 .env

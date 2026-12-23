@@ -1,4 +1,4 @@
-"""Şemaların (schemas/) doğrulama kurallarının testleri."""
+"""Semalarin (schemas/) dogrulama kurallarinin testleri."""
 
 import pytest
 from pydantic import ValidationError
@@ -8,14 +8,14 @@ from tests.conftest import profile_system
 
 
 def test_valid_system_model():
-    """Geçerli sistem modeli sorunsuz yüklenmeli ve bileşene kimlikle ulaşılabilmeli."""
+    """Gecerli sistem modeli sorunsuz yuklenmeli ve bilesene kimlikle ulasilabilmeli."""
     model = SystemModel.model_validate(profile_system())
     assert len(model.components) == 4
     assert model.component("C-03").name == "Node.js API"
 
 
 def test_flow_to_unknown_component_is_rejected():
-    """Var olmayan bileşene bağlı veri akışı reddedilmeli."""
+    """Var olmayan bilesene bagli veri akisi reddedilmeli."""
     data = profile_system()
     data["data_flows"][0]["target"] = "C-99"
     with pytest.raises(ValidationError):
@@ -23,7 +23,7 @@ def test_flow_to_unknown_component_is_rejected():
 
 
 def test_duplicate_component_id_is_rejected():
-    """İki bileşen aynı kimliği taşıyamaz."""
+    """Iki bilesen ayni kimligi tasiyamaz."""
     data = profile_system()
     data["components"][1]["id"] = "C-01"
     with pytest.raises(ValidationError):
@@ -31,7 +31,7 @@ def test_duplicate_component_id_is_rejected():
 
 
 def test_unknown_component_type_is_rejected():
-    """Tanımlı olmayan bileşen türü (ör. blockchain) reddedilmeli."""
+    """Tanimli olmayan bilesen turu (or. blockchain) reddedilmeli."""
     data = profile_system()
     data["components"][0]["type"] = "blockchain"
     with pytest.raises(ValidationError):
@@ -39,7 +39,7 @@ def test_unknown_component_type_is_rejected():
 
 
 def test_extraction_needs_questions_when_info_missing():
-    """needs_info durumunda soru, ok durumunda sistem alanı zorunlu."""
+    """needs_info durumunda soru, ok durumunda sistem alani zorunlu."""
     with pytest.raises(ValidationError):
         ExtractionResult.model_validate({"status": "needs_info", "questions": []})
     with pytest.raises(ValidationError):
@@ -47,7 +47,7 @@ def test_extraction_needs_questions_when_info_missing():
 
 
 def draft(**overrides) -> dict:
-    """Geçerli bir tehdit taslağı sözlüğü; testler istedikleri alanı `overrides` ile değiştirir."""
+    """Gecerli bir tehdit taslagi sozlugu; testler istedikleri alani `overrides` ile degistirir."""
     base = {
         "component_id": "C-03",
         "stride": ["I", "E"],
@@ -61,20 +61,20 @@ def draft(**overrides) -> dict:
 
 
 def test_cwe_numbers_are_normalized():
-    """"639", "cwe-79" ve tekrarlanan numaralar tek biçime ("CWE-639") getirilmeli, tekrarlar atılmalı."""
+    """"639", "cwe-79" ve tekrarlanan numaralar tek bicime ("CWE-639") getirilmeli, tekrarlar atilmali."""
     threat = ThreatDraft.model_validate(draft(cwe_ids=["639", "cwe-79", "CWE-639"]))
     assert threat.cwe_ids == ["CWE-639", "CWE-79"]
 
 
 @pytest.mark.parametrize("cwe", ["CWE-", "CWE-abc", "XSS"])
 def test_malformed_cwe_is_rejected(cwe):
-    """Biçimi bozuk CWE değerleri reddedilmeli (model bu hatayla uyarılıp düzeltir)."""
+    """Bicimi bozuk CWE degerleri reddedilmeli (model bu hatayla uyarilip duzeltir)."""
     with pytest.raises(ValidationError):
         ThreatDraft.model_validate(draft(cwe_ids=[cwe]))
 
 
 def test_threat_without_stride_is_rejected():
-    """Her tehdit en az bir STRIDE kategorisine bağlı olmalı."""
+    """Her tehdit en az bir STRIDE kategorisine bagli olmali."""
     with pytest.raises(ValidationError):
         ThreatDraft.model_validate(draft(stride=[]))
 
@@ -90,12 +90,12 @@ def test_threat_without_stride_is_rejected():
     ],
 )
 def test_risk_matrix(likelihood, impact, risk):
-    """Risk matrisi: olasılık ve etki puanlarının toplamı doğru risk seviyesini vermeli."""
+    """Risk matrisi: olasilik ve etki puanlarinin toplami dogru risk seviyesini vermeli."""
     assert risk_from(likelihood, impact) == risk
 
 
 def test_gherkin_rendering():
-    """Gherkin metni: ilk adım anahtar kelimeyle, sonrakiler "Ve" ile başlamalı."""
+    """Gherkin metni: ilk adim anahtar kelimeyle, sonrakiler "Ve" ile baslamali."""
     test = SecurityTest(
         id="TC-01",
         threat_id="T-01",

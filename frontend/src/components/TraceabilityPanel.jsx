@@ -1,12 +1,15 @@
 import { RISK } from '../labels.js'
 import { componentNames } from './util.js'
 
+// Zincirde eksik halka varsa gosterilen isaret.
 function Missing() {
   return <span className="missing">eksik</span>
 }
 
+// Izlenebilirlik sekmesi: bilesen -> tehdit -> gereksinim -> test zincirini tablo yapar.
 export default function TraceabilityPanel({ analysis }) {
   const names = componentNames(analysis.system)
+  // Her tehdit icin gereksinimleri, her gereksinim icin testleri bulup tablo satiri olusturur.
   const rows = analysis.threats.flatMap((threat) => {
     const requirements = analysis.requirements.filter((r) => r.threat_id === threat.id)
     if (requirements.length === 0) return [{ threat, requirement: null, tests: [] }]

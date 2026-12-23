@@ -1,3 +1,5 @@
+// Ana bilesen: uygulamanin durumunu (state) tutar ve ekranin parcalarini bir araya getirir.
+// Akis: kullanici sistemi anlatir -> backend analiz eder -> sonuc ekranda gosterilir.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createAnalysis, deleteAnalysis, getAnalysis, getHealth, listAnalyses } from './api.js'
 import Icon from './components/Icon.jsx'
@@ -7,6 +9,11 @@ import Composer from './components/Composer.jsx'
 import Conversation from './components/Conversation.jsx'
 
 export default function App() {
+  // State degiskenleri:
+  // analyses: gecmis analiz listesi, current: ekranda acik olan analiz,
+  // pending: su an analiz edilen metin, draft: giris kutusundaki yazi,
+  // answeringId: ek soru cevaplanan analiz, health: backend durumu,
+  // drawerOpen: mobilde yan menu acik mi.
   const [analyses, setAnalyses] = useState([])
   const [current, setCurrent] = useState(null)
   const [pending, setPending] = useState(null)
@@ -18,6 +25,7 @@ export default function App() {
   const composerRef = useRef(null)
   const scrollRef = useRef(null)
 
+  // Gecmis analiz listesini backend'den yeniden ceker.
   const refresh = useCallback(async () => {
     try {
       setAnalyses(await listAnalyses())
@@ -26,6 +34,7 @@ export default function App() {
     }
   }, [])
 
+  // Sayfa ilk acildiginda listeyi ve sunucu durumunu al.
   useEffect(() => {
     refresh()
     getHealth()
@@ -33,12 +42,15 @@ export default function App() {
       .catch(() => setHealth(null))
   }, [refresh])
 
+  // Baska bir analize gecince sayfayi en uste kaydir.
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: 0 })
   }, [current?.id, pending])
 
+  // Yazi kutusuna odaklanir.
   const focusComposer = () => setTimeout(() => composerRef.current?.focus(), 0)
 
+  // 'Yeni analiz': ekrani temizler.
   const startNew = () => {
     setCurrent(null)
     setDraft('')
@@ -48,6 +60,7 @@ export default function App() {
     focusComposer()
   }
 
+  // Gecmisten bir analizi acar.
   const open = async (id) => {
     setError('')
     setDrawerOpen(false)
@@ -59,6 +72,7 @@ export default function App() {
     }
   }
 
+  // Onay aldiktan sonra analizi siler.
   const remove = async (id) => {
     if (!window.confirm('Bu analiz kalıcı olarak silinsin mi?')) return
     try {
@@ -70,6 +84,8 @@ export default function App() {
     }
   }
 
+  // Tanimi backend'e gonderip yeni analiz olusturur.
+  // Ek soru cevaplaniyorsa eski yarim kayit silinir. Hata olursa yazilan metin kaybolmaz.
   const submit = async (description) => {
     const replacing = answeringId
     setPending(description)
@@ -88,12 +104,14 @@ export default function App() {
     }
   }
 
+  // Sistem ek bilgi istediginde eski metni kutuya koyar, kullanici altina cevabini yazar.
   const answerQuestions = () => {
     setDraft(`${current.description}\n\nEk bilgiler:\n`)
     setAnsweringId(current.id)
     focusComposer()
   }
 
+  // Ust kisimdaki uyarilar: demo modu, bilgi tabani eksik veya API anahtari yok.
   const notices = []
   if (health?.demo_mode) {
     notices.push({
@@ -114,8 +132,10 @@ export default function App() {
     })
   }
 
+  // Acik ya da bekleyen analiz yoksa karsilama ekrani gosterilir.
   const showWelcome = !current && !pending
 
+  // Ekran duzeni: solda gecmis, sagda baslik, icerik ve altta giris kutusu.
   return (
     <div className="app">
       <Sidebar

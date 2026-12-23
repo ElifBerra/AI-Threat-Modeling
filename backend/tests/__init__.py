@@ -1,1 +1,1 @@
-"""Otomatik testler (pytest). Gerçek model çağrılmaz; sahte istemci kullanılır."""
+"""Otomatik testler (pytest). Gercek model cagrilmaz; sahte istemci kullanilir."""

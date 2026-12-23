@@ -1,4 +1,4 @@
-"""Pipeline'ın uçtan uca testleri (sahte modelle, tüm aşamalar)."""
+"""Pipeline'in uctan uca testleri (sahte modelle, tum asamalar)."""
 
 from app.pipeline.runner import Pipeline
 from app.schemas import AnalysisStatus, Stride
@@ -6,7 +6,7 @@ from tests.conftest import PROFILE_DESCRIPTION, FakeClient, profile_system
 
 
 def threat(component_id, stride, title, cwe=None, likelihood="medium", impact="medium"):
-    """Sahte modelin döndüreceği tek bir tehdit taslağını (sözlük) kurar."""
+    """Sahte modelin dondurecegi tek bir tehdit taslagini (sozluk) kurar."""
     return {
         "component_id": component_id,
         "stride": stride,
@@ -18,8 +18,8 @@ def threat(component_id, stride, title, cwe=None, likelihood="medium", impact="m
     }
 
 
-# Sahte modelin tehdit aşamasındaki ilk cevabı. İçinde bilerek bir uydurma CWE (CWE-99999) var.
-# Kullanıcı (C-01) için "uygulanamaz" denmiş; veritabanı (C-04) için yalnızca T ve I yazılmış (R ve D eksik).
+# Sahte modelin tehdit asamasindaki ilk cevabi. Icinde bilerek bir uydurma CWE (CWE-99999) var.
+# Kullanici (C-01) icin "uygulanamaz" denmis; veritabani (C-04) icin yalnizca T ve I yazilmis (R ve D eksik).
 FIRST_THREATS = {
     "threats": [
         threat("C-03", ["I", "E"], "Başkasının profiline erişim", ["CWE-639"], "high", "high"),
@@ -34,7 +34,7 @@ FIRST_THREATS = {
     ],
 }
 
-# İkinci geçişin (eksik çiftler) cevabı. C-04 için R eksik kalacak (kapsam boşluğu olarak raporlanmalı).
+# Ikinci gecisin (eksik ciftler) cevabi. C-04 icin R eksik kalacak (kapsam boslugu olarak raporlanmali).
 MISSING_THREATS = {
     "threats": [
         threat("C-03", ["T", "R"], "İşlem kaydı tutulmaması", ["CWE-778"]),
@@ -46,12 +46,12 @@ MISSING_THREATS = {
 
 
 def requirements_payload(threat_ids, asvs="8.2.1"):
-    """Her tehdit için bir gereksinim cevabı kurar; yalnızca ilkine ASVS numarası verilir."""
+    """Her tehdit icin bir gereksinim cevabi kurar; yalnizca ilkine ASVS numarasi verilir."""
     return {"requirements": [{"threat_id": tid, "asvs_id": asvs if i == 0 else None, "text": f"{tid} gereksinimi"} for i, tid in enumerate(threat_ids)]}
 
 
 def scenarios_payload(requirement_ids):
-    """Her gereksinim için bir test senaryosu cevabı kurar."""
+    """Her gereksinim icin bir test senaryosu cevabi kurar."""
     return {
         "test_cases": [
             {
@@ -69,15 +69,15 @@ def scenarios_payload(requirement_ids):
 
 
 def test_full_pipeline(kb):
-    """Tam akış: sistem çıkarımı -> tehdit -> eksik çift -> gereksinim (ilk deneme hatalı ASVS) -> test."""
+    """Tam akis: sistem cikarimi -> tehdit -> eksik cift -> gereksinim (ilk deneme hatali ASVS) -> test."""
     threat_ids = [f"T-{i:02d}" for i in range(1, 9)]
     client = FakeClient(
         [
             {"status": "ok", "questions": [], "system": profile_system()},
             FIRST_THREATS,
             MISSING_THREATS,
-            requirements_payload(threat_ids, asvs="8.9.9"),  # geçersiz ASVS: model düzeltmeye çağrılmalı
-            requirements_payload(threat_ids, asvs="V8.2.1"),  # ikinci denemede geçerli
+            requirements_payload(threat_ids, asvs="8.9.9"),  # gecersiz ASVS: model duzeltmeye cagrilmali
+            requirements_payload(threat_ids, asvs="V8.2.1"),  # ikinci denemede gecerli
             scenarios_payload([f"G-{i:02d}" for i in range(1, 9)]),
         ]
     )
@@ -85,25 +85,25 @@ def test_full_pipeline(kb):
     result = Pipeline(client, kb).run(PROFILE_DESCRIPTION)
 
     assert result.status == AnalysisStatus.COMPLETED, result.error
-    # Kimlikleri kod verir ve tehditler bileşen sırasına dizilir.
+    # Kimlikleri kod verir ve tehditler bilesen sirasina dizilir.
     assert [t.id for t in result.threats] == threat_ids
     assert [t.component_id for t in result.threats] == ["C-02", "C-02", "C-03", "C-03", "C-03", "C-03", "C-04", "C-04"]
 
-    # Risk modele sorulmaz, matrisle hesaplanır: yüksek olasılık + yüksek etki = kritik.
+    # Risk modele sorulmaz, matrisle hesaplanir: yuksek olasilik + yuksek etki = kritik.
     idor = next(t for t in result.threats if t.title == "Başkasının profiline erişim")
     assert idor.risk.value == "critical"
     assert idor.cwe_ids == ["CWE-639"]
 
-    # Resmî (test) listede olmayan CWE'ler tehditten silinmeli ve "reddedilenler"e yazılmalı.
+    # Resmi (test) listede olmayan CWE'ler tehditten silinmeli ve "reddedilenler"e yazilmali.
     rejected = {(r.kind, r.value) for r in result.validation.rejected_references}
     assert ("cwe", "CWE-99999") in rejected
     assert ("cwe", "CWE-778") in rejected
 
-    # Kural tabanının istediği ama hiç karşılanmayan tek çift: veritabanında inkâr (R).
+    # Kural tabaninin istedigi ama hic karsilanmayan tek cift: veritabaninda inkar (R).
     gaps = {(g.component_id, g.stride) for g in result.validation.coverage_gaps}
     assert gaps == {("C-04", Stride.REPUDIATION)}
 
-    # ASVS: geçerli numara kabul edilip resmî metni eklenmeli; yazılmamış olan boş kalmalı.
+    # ASVS: gecerli numara kabul edilip resmi metni eklenmeli; yazilmamis olan bos kalmali.
     assert result.requirements[0].asvs_id == "8.2.1"
     assert result.requirements[0].asvs_text == "Test requirement B1"
     assert result.requirements[1].asvs_id is None
@@ -113,11 +113,11 @@ def test_full_pipeline(kb):
     assert result.validation.trace_issues == []
     assert "uzman incelemesinden" in result.summary
     assert result.stats.calls == 6
-    assert result.stats.retries == 1  # yalnızca gereksinim aşamasında bir yeniden deneme
+    assert result.stats.retries == 1  # yalnizca gereksinim asamasinda bir yeniden deneme
 
 
 def test_needs_info_stops_after_extraction(kb):
-    """Yetersiz tanımda hat ilk aşamada durmalı, soruları döndürmeli, tehdit üretmemeli."""
+    """Yetersiz tanimda hat ilk asamada durmali, sorulari dondurmeli, tehdit uretmemeli."""
     client = FakeClient([{"status": "needs_info", "questions": ["Veriler nerede saklanıyor?", "Giriş nasıl yapılıyor?"]}])
     result = Pipeline(client, kb).run("Bir web sitesi yapıyorum, güvenli mi?")
     assert result.status == AnalysisStatus.NEEDS_INFO
@@ -126,7 +126,7 @@ def test_needs_info_stops_after_extraction(kb):
 
 
 def test_stage_failure_is_reported(kb):
-    """Model sürekli bozuk cevap verirse analiz çökmemeli; "failed" durumu ve hangi aşamada durduğu bildirilmeli."""
+    """Model surekli bozuk cevap verirse analiz cokmemeli; "failed" durumu ve hangi asamada durdugu bildirilmeli."""
     client = FakeClient(["bozuk", "bozuk", "bozuk"])
     result = Pipeline(client, kb, max_retries=2).run(PROFILE_DESCRIPTION)
     assert result.status == AnalysisStatus.FAILED

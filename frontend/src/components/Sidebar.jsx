@@ -1,9 +1,11 @@
+// Sol menu: yeni analiz dugmesi ve gecmis analizlerin listesi.
 import Icon from './Icon.jsx'
 import Logo from './Logo.jsx'
 import { STATUS } from '../labels.js'
 
 const DAY = 24 * 60 * 60 * 1000
 
+// Analizleri tarihe gore 'Bugun', 'Son 7 gun' ve 'Daha once' diye gruplar.
 function groupByDate(analyses) {
   const startOfToday = new Date()
   startOfToday.setHours(0, 0, 0, 0)
@@ -21,6 +23,7 @@ function groupByDate(analyses) {
   return result.filter((g) => g.items.length)
 }
 
+// Konu disi istekler gecmiste listelenmez.
 export default function Sidebar({ analyses, currentId, health, open, onClose, onNew, onOpen, onDelete }) {
   return (
     <>

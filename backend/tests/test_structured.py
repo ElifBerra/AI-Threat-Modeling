@@ -1,4 +1,4 @@
-"""`generate()` fonksiyonunun (JSON iste, doğrula, hata varsa tekrar sor) testleri."""
+"""`generate()` fonksiyonunun (JSON iste, dogrula, hata varsa tekrar sor) testleri."""
 
 import pytest
 
@@ -8,23 +8,23 @@ from tests.conftest import FakeClient
 
 
 def test_extract_json_ignores_code_fences():
-    """Model JSON'u ```json çitleriyle sarsa bile içindeki JSON çıkarılabilmeli."""
+    """Model JSON'u ```json citleriyle sarsa bile icindeki JSON cikarilabilmeli."""
     assert extract_json('```json\n{"a": 1}\n```') == {"a": 1}
 
 
 def test_retry_after_invalid_json():
-    """İlk cevap JSON değilse model hatayla uyarılıp yeniden sorulmalı; ikinci cevap kabul edilmeli."""
+    """Ilk cevap JSON degilse model hatayla uyarilip yeniden sorulmali; ikinci cevap kabul edilmeli."""
     client = FakeClient(["bu json değil", {"requirements": [{"threat_id": "T-01", "text": "x"}]}])
     usage = Usage()
     result = generate(client, usage, "aşama", "sys", "istem", RequirementGeneration)
     assert result.requirements[0].threat_id == "T-01"
     assert usage.calls == 2 and usage.retries == 1
-    # İkinci çağrının son mesajı, modele hataları gösteren düzeltme isteği olmalı.
+    # Ikinci cagrinin son mesaji, modele hatalari gosteren duzeltme istegi olmali.
     assert "Hatalar" in client.calls[1][-1]["content"]
 
 
 def test_hard_check_failure_raises_after_retries():
-    """Zorunlu (hard) kontrol tüm denemelerde başarısızsa aşama StageError ile durmalı."""
+    """Zorunlu (hard) kontrol tum denemelerde basarisizsa asama StageError ile durmali."""
     bad = {"requirements": [{"threat_id": "T-09", "text": "x"}]}
     client = FakeClient([bad, bad, bad])  # ilk deneme + 2 yeniden deneme
 
@@ -37,7 +37,7 @@ def test_hard_check_failure_raises_after_retries():
 
 
 def test_soft_check_failure_returns_last_valid_result():
-    """Tercihli (soft) kontrol düzelmezse hata verilmemeli; son geçerli sonuç kabul edilmeli."""
+    """Tercihli (soft) kontrol duzelmezse hata verilmemeli; son gecerli sonuc kabul edilmeli."""
     payload = {"requirements": [{"threat_id": "T-01", "asvs_id": "9.9.9", "text": "x"}]}
     client = FakeClient([payload, payload])
     result = generate(

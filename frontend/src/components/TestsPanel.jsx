@@ -1,9 +1,12 @@
+// Test senaryolari sekmesi. Senaryolar Gherkin bicimindedir:
+// given (on kosul), when (eylem), then (beklenen sonuc).
 const KEYWORDS = [
   ['given', 'Diyelim ki'],
   ['when', 'Eğer ki'],
   ['then', 'O zaman'],
 ]
 
+// Tek bir senaryoyu anahtar kelimeleriyle yazar; ayni turdeki ek adimlar 'Ve' ile baslar.
 function Gherkin({ test }) {
   return (
     <pre className="gherkin">
@@ -20,6 +23,7 @@ function Gherkin({ test }) {
   )
 }
 
+// Tum test senaryolarini tehdit ve gereksinim baglantilariyla listeler.
 export default function TestsPanel({ analysis }) {
   return (
     <div className="tests">

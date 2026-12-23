@@ -1,3 +1,4 @@
+// Gereksinimler sekmesi: her guvenlik gereksinimi, bagli oldugu tehdit ve OWASP ASVS maddesi.
 export default function RequirementsPanel({ analysis }) {
   const threats = Object.fromEntries(analysis.threats.map((t) => [t.id, t]))
 

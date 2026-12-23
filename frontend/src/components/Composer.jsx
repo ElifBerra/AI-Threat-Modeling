@@ -1,14 +1,18 @@
 import { forwardRef, useEffect, useRef } from 'react'
 import Icon from './Icon.jsx'
 
+// Giris kutusu: sistem taniminin yazildigi ve gonderildigi alan.
+// Metin icin en az ve en fazla karakter siniri.
 const MIN_LENGTH = 5
 const MAX_LENGTH = 8000
 
+// forwardRef: App bileseni bu kutuya disaridan odaklanabilsin diye.
 const Composer = forwardRef(function Composer({ value, onChange, onSubmit, busy, placeholder }, ref) {
   const innerRef = useRef(null)
   const textarea = ref || innerRef
   const canSend = value.trim().length >= MIN_LENGTH && !busy
 
+  // Yazdikca kutunun yuksekligi icerige gore buyur (en fazla 240 piksel).
   useEffect(() => {
     const el = textarea.current
     if (!el) return
@@ -16,10 +20,12 @@ const Composer = forwardRef(function Composer({ value, onChange, onSubmit, busy,
     el.style.height = `${Math.min(el.scrollHeight, 240)}px`
   }, [value, textarea])
 
+  // Metin yeterince uzunsa ve analiz surmuyorsa gonder.
   const send = () => {
     if (canSend) onSubmit(value.trim())
   }
 
+  // Ctrl + Enter (Mac'te Cmd + Enter) ile gonderme.
   const onKeyDown = (event) => {
     if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
       event.preventDefault()

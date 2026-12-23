@@ -1,7 +1,7 @@
-"""Analizi PDF raporuna çevirir (GET /api/analyses/{id}/export/pdf).
+"""Analizi PDF raporuna cevirir (GET /api/analyses/{id}/export/pdf).
 
-ReportLab kütüphanesi kullanılır. PDF, bir "hikâye" (story) listesiyle kurulur: başlıklar,
-paragraflar ve tablolar sırayla listeye eklenir, sonunda ReportLab bunları sayfalara yerleştirir.
+ReportLab kutuphanesi kullanilir. PDF, bir "hikaye" (story) listesiyle kurulur: basliklar,
+paragraflar ve tablolar sirayla listeye eklenir, sonunda ReportLab bunlari sayfalara yerlestirir.
 """
 
 from io import BytesIO
@@ -21,8 +21,8 @@ from app.export.markdown import WARNING
 from app.pipeline.summary import RISK_LABELS
 from app.schemas import STRIDE_LABELS, Analysis, AnalysisStatus
 
-# PDF'in varsayılan yazı tipleri Türkçe karakterleri (ş, ğ, İ...) göstermez; bu yüzden DejaVu
-# TrueType yazı tipleri kaydedilir. (kayıt adı -> dosya adı)
+# PDF'in varsayilan yazi tipleri Turkce karakterleri (s, g, I...) gostermez; bu yuzden DejaVu
+# TrueType yazi tipleri kaydedilir. (kayit adi -> dosya adi)
 FONT_FILES = {
     "Sans": "DejaVuSans.ttf",
     "Sans-Bold": "DejaVuSans-Bold.ttf",
@@ -32,10 +32,10 @@ FONT_FILES = {
 # Rapor renkleri.
 INK = colors.HexColor("#0f172a")  # ana metin
 MUTED = colors.HexColor("#64748b")  # ikincil metin
-LINE = colors.HexColor("#e2e8f0")  # tablo çizgileri
-HEAD_BG = colors.HexColor("#f1f5f9")  # tablo başlık arka planı
-ACCENT = colors.HexColor("#0e7490")  # bölüm başlıkları
-# Risk seviyesine göre renk: kritik kırmızı, yüksek turuncu, orta sarı, düşük yeşil.
+LINE = colors.HexColor("#e2e8f0")  # tablo cizgileri
+HEAD_BG = colors.HexColor("#f1f5f9")  # tablo baslik arka plani
+ACCENT = colors.HexColor("#0e7490")  # bolum basliklari
+# Risk seviyesine gore renk: kritik kirmizi, yuksek turuncu, orta sari, dusuk yesil.
 RISK_COLORS = {
     "critical": colors.HexColor("#b91c1c"),
     "high": colors.HexColor("#c2410c"),
@@ -45,11 +45,11 @@ RISK_COLORS = {
 
 
 class FontsNotFound(RuntimeError):
-    """Yazı tipi dosyaları bulunamadı (main.py bunu kullanıcıya anlaşılır hata olarak döndürür)."""
+    """Yazi tipi dosyalari bulunamadi (main.py bunu kullaniciya anlasilir hata olarak dondurur)."""
 
 
 def register_fonts(font_dir: str) -> None:
-    """DejaVu yazı tiplerini ReportLab'e tanıtır (zaten tanıtıldıysa tekrar yapmaz)."""
+    """DejaVu yazi tiplerini ReportLab'e tanitir (zaten tanitildiysa tekrar yapmaz)."""
     if "Sans" in pdfmetrics.getRegisteredFontNames():
         return
     for name, file in FONT_FILES.items():
@@ -60,12 +60,12 @@ def register_fonts(font_dir: str) -> None:
 
 
 def _styles() -> dict[str, ParagraphStyle]:
-    """Raporda kullanılan metin stillerini (boyut, kalınlık, renk, boşluk) tanımlar."""
+    """Raporda kullanilan metin stillerini (boyut, kalinlik, renk, bosluk) tanimlar."""
     base = ParagraphStyle("body", fontName="Sans", fontSize=9.5, leading=13.5, textColor=INK, alignment=TA_LEFT)
     return {
         "body": base,
         "small": ParagraphStyle("small", parent=base, fontSize=8, leading=11, textColor=MUTED),
-        "cell": ParagraphStyle("cell", parent=base, fontSize=8.5, leading=11.5),  # tablo hücresi
+        "cell": ParagraphStyle("cell", parent=base, fontSize=8.5, leading=11.5),  # tablo hucresi
         "cell_head": ParagraphStyle("cell_head", parent=base, fontName="Sans-Bold", fontSize=8, leading=11, textColor=MUTED),
         "title": ParagraphStyle("title", parent=base, fontName="Sans-Bold", fontSize=18, leading=23, spaceAfter=4),
         "h2": ParagraphStyle("h2", parent=base, fontName="Sans-Bold", fontSize=13, leading=17, spaceBefore=14, spaceAfter=6, textColor=ACCENT),
@@ -76,17 +76,17 @@ def _styles() -> dict[str, ParagraphStyle]:
 
 
 def _p(text: object, style: ParagraphStyle) -> Paragraph:
-    """Metni paragrafa çevirir. escape(): <, >, & gibi karakterlerin ReportLab'in HTML benzeri
-    biçimlendirmesiyle karışmasını önler; satır sonları <br/> olur."""
+    """Metni paragrafa cevirir. escape(): <, >, & gibi karakterlerin ReportLab'in HTML benzeri
+    bicimlendirmesiyle karismasini onler; satir sonlari <br/> olur."""
     return Paragraph(escape("" if text is None else str(text)).replace("\n", "<br/>"), style)
 
 
 def _table(headers: list[str], rows: list[list[object]], widths: list[float], s: dict) -> Table:
-    """Başlık satırlı, çizgili bir tablo üretir. `widths`: sütun genişlikleri; `s`: stiller."""
+    """Baslik satirli, cizgili bir tablo uretir. `widths`: sutun genislikleri; `s`: stiller."""
     data = [[_p(h, s["cell_head"]) for h in headers]]
-    # Hücre zaten Paragraph ise (ör. renkli risk etiketi) olduğu gibi, değilse paragrafa çevirerek ekle.
+    # Hucre zaten Paragraph ise (or. renkli risk etiketi) oldugu gibi, degilse paragrafa cevirerek ekle.
     data += [[cell if isinstance(cell, Paragraph) else _p(cell, s["cell"]) for cell in row] for row in rows]
-    # repeatRows=1: tablo sayfa değiştirirse başlık satırı yeni sayfada tekrarlanır.
+    # repeatRows=1: tablo sayfa degistirirse baslik satiri yeni sayfada tekrarlanir.
     table = Table(data, colWidths=widths, repeatRows=1)
     table.setStyle(
         TableStyle(
@@ -103,20 +103,20 @@ def _table(headers: list[str], rows: list[list[object]], widths: list[float], s:
 
 
 def _risk(risk: str, s: dict) -> Paragraph:
-    """Risk seviyesini, seviyeye uygun renkte kalın yazı olarak döndürür."""
+    """Risk seviyesini, seviyeye uygun renkte kalin yazi olarak dondurur."""
     style = ParagraphStyle("risk", parent=s["cell"], fontName="Sans-Bold", textColor=RISK_COLORS[risk])
     return _p(RISK_LABELS[risk].capitalize(), style)
 
 
 def _gherkin(text: str, s: dict) -> Paragraph:
-    """Gherkin metnini sabit genişlikli yazıyla gösterir; girintilerin kaybolmaması için boşluklar &nbsp; olur."""
+    """Gherkin metnini sabit genislikli yaziyla gosterir; girintilerin kaybolmamasi icin bosluklar &nbsp; olur."""
     lines = escape(text).split("\n")
     html = "<br/>".join(line.replace(" ", "&nbsp;") for line in lines)
     return Paragraph(html, s["code"])
 
 
 def _footer(canvas, doc) -> None:
-    """Her sayfanın altına rapor adı ve sayfa numarasını çizer."""
+    """Her sayfanin altina rapor adi ve sayfa numarasini cizer."""
     canvas.saveState()
     canvas.setFont("Sans", 7.5)
     canvas.setFillColor(MUTED)
@@ -126,11 +126,11 @@ def _footer(canvas, doc) -> None:
 
 
 def to_pdf(analysis: Analysis, font_dir: str) -> bytes:
-    """Analizin PDF raporunu bayt dizisi olarak döndürür."""
+    """Analizin PDF raporunu bayt dizisi olarak dondurur."""
     register_fonts(font_dir)
     s = _styles()
-    width = A4[0] - 36 * mm  # yazılabilir alan genişliği (sol ve sağ 18'er mm kenar boşluğu çıkarıldı)
-    # Her raporun başı: başlık, tarih/model, uyarı, sistem tanımı.
+    width = A4[0] - 36 * mm  # yazilabilir alan genisligi (sol ve sag 18'er mm kenar boslugu cikarildi)
+    # Her raporun basi: baslik, tarih/model, uyari, sistem tanimi.
     story = [
         _p(f"Tehdit Modelleme Raporu: {analysis.title}", s["title"]),
         _p(f"Tarih: {analysis.created_at:%d.%m.%Y %H:%M} UTC · Model: {analysis.stats.model}", s["small"]),
@@ -139,7 +139,7 @@ def to_pdf(analysis: Analysis, font_dir: str) -> bytes:
         _p(analysis.description, s["body"]),
     ]
 
-    # Duruma göre içerik: tamamlanmamış analizlerde kısa bölüm, tamamlanmışta tam rapor.
+    # Duruma gore icerik: tamamlanmamis analizlerde kisa bolum, tamamlanmista tam rapor.
     if analysis.status == AnalysisStatus.NEEDS_INFO:
         story += [_p("Tamamlayıcı sorular", s["h2"])] + [_p(f"• {q}", s["body"]) for q in analysis.questions]
     elif analysis.status == AnalysisStatus.OFF_TOPIC:
@@ -149,7 +149,7 @@ def to_pdf(analysis: Analysis, font_dir: str) -> bytes:
     else:
         story += _completed(analysis, s, width)
 
-    # Belgeyi bellekte (dosyaya yazmadan) oluştur ve baytlarını döndür.
+    # Belgeyi bellekte (dosyaya yazmadan) olustur ve baytlarini dondur.
     buffer = BytesIO()
     doc = SimpleDocTemplate(
         buffer,
@@ -165,13 +165,13 @@ def to_pdf(analysis: Analysis, font_dir: str) -> bytes:
 
 
 def _completed(analysis: Analysis, s: dict, width: float) -> list:
-    """Tamamlanmış analizin tüm bölümlerini (özet, sistem modeli, tehditler, gereksinimler, testler,
-    izlenebilirlik, doğrulama, çalışma bilgisi) PDF öğeleri listesi olarak üretir."""
+    """Tamamlanmis analizin tum bolumlerini (ozet, sistem modeli, tehditler, gereksinimler, testler,
+    izlenebilirlik, dogrulama, calisma bilgisi) PDF ogeleri listesi olarak uretir."""
     system = analysis.system
-    names = {c.id: c.name for c in system.components}  # bileşen kimliği -> ad
+    names = {c.id: c.name for c in system.components}  # bilesen kimligi -> ad
     story = [_p("Özet", s["h2"]), _p(analysis.summary, s["body"]), _p("Sistem modeli", s["h2"])]
 
-    # Bileşen tablosu. Sütun genişlikleri toplam genişliğin oranlarıyla verilir (toplam 1.0).
+    # Bilesen tablosu. Sutun genislikleri toplam genisligin oranlariyla verilir (toplam 1.0).
     story.append(
         _table(
             ["Kimlik", "Bileşen", "Tür", "Açıklama"],
@@ -195,7 +195,7 @@ def _completed(analysis: Analysis, s: dict, width: float) -> list:
         story += [_p(f"• {b.name}: {', '.join(names.get(c, c) for c in b.component_ids)}", s["body"]) for b in system.trust_boundaries]
     story += [Spacer(1, 4), _p(f"Kimlik doğrulama: {system.authentication or 'belirtilmedi'}", s["body"])]
 
-    # Tehditler: özet tablo (risk renkli), ardından her tehdidin açıklaması.
+    # Tehditler: ozet tablo (risk renkli), ardindan her tehdidin aciklamasi.
     story.append(_p("Tehditler", s["h2"]))
     story.append(
         _table(
@@ -212,7 +212,7 @@ def _completed(analysis: Analysis, s: dict, width: float) -> list:
         story.append(_p(f"{t.id} {t.title}", s["h3"]))
         story.append(_p(t.description, s["body"]))
 
-    # Gereksinimler: ASVS maddesinin resmî metni de gösterilir.
+    # Gereksinimler: ASVS maddesinin resmi metni de gosterilir.
     story.append(_p("Güvenlik gereksinimleri", s["h2"]))
     story.append(
         _table(
@@ -223,7 +223,7 @@ def _completed(analysis: Analysis, s: dict, width: float) -> list:
         )
     )
 
-    # Test senaryoları: KeepTogether, bir senaryonun iki sayfaya bölünmesini engeller.
+    # Test senaryolari: KeepTogether, bir senaryonun iki sayfaya bolunmesini engeller.
     story.append(_p("Test senaryoları", s["h2"]))
     for test in analysis.tests:
         story.append(
@@ -238,7 +238,7 @@ def _completed(analysis: Analysis, s: dict, width: float) -> list:
             )
         )
 
-    # İzlenebilirlik tablosu (her satır bir zincir); eksik halka "eksik" yazısıyla gösterilir.
+    # Izlenebilirlik tablosu (her satir bir zincir); eksik halka "eksik" yazisiyla gosterilir.
     story.append(_p("İzlenebilirlik tablosu", s["h2"]))
     rows = []
     for t in analysis.threats:
@@ -248,7 +248,7 @@ def _completed(analysis: Analysis, s: dict, width: float) -> list:
             rows.append([names.get(t.component_id, t.component_id), t.id, _risk(t.risk, s), r.id if r else "eksik", r.asvs_id if r and r.asvs_id else "-", ", ".join(tests) or "eksik"])
     story.append(_table(["Bileşen", "Tehdit", "Risk", "Gereksinim", "ASVS", "Test"], rows, [width * x for x in (0.24, 0.12, 0.14, 0.16, 0.14, 0.2)], s))
 
-    # Doğrulama: izlenebilirlik sorunları, kapsam boşlukları, reddedilen referanslar.
+    # Dogrulama: izlenebilirlik sorunlari, kapsam bosluklari, reddedilen referanslar.
     v = analysis.validation
     story.append(_p("Doğrulama", s["h2"]))
     story.append(_p(f"İzlenebilirlik sorunları: {len(v.trace_issues)}", s["body"]))
@@ -258,7 +258,7 @@ def _completed(analysis: Analysis, s: dict, width: float) -> list:
     story.append(_p(f"Resmî listede bulunmadığı için çıkarılan referanslar: {len(v.rejected_references)}", s["body"]))
     story += [_p(f"• {r.source_id}: {r.kind.upper()} {r.value}", s["small"]) for r in v.rejected_references]
 
-    # Çalışma bilgisi: süre, çağrı ve token sayıları.
+    # Calisma bilgisi: sure, cagri ve token sayilari.
     st = analysis.stats
     story += [
         _p("Çalışma bilgisi", s["h2"]),

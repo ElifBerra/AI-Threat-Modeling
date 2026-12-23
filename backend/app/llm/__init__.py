@@ -1,1 +1,1 @@
-"""Model katmanı paketi: model istemcileri ve şemaya uygun çıktı üretimi (structured.py)."""
+"""Model katmani paketi: model istemcileri ve semaya uygun cikti uretimi (structured.py)."""

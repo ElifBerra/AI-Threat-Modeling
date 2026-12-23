@@ -1,8 +1,8 @@
-"""Uygulama ayarları.
+"""Uygulama ayarlari.
 
-Ayarlar iki yerden okunur: proje kökündeki `.env` dosyasından ve işletim sistemi ortam
-değişkenlerinden. Aynı ayar hem `.env`'de hem ortam değişkeninde varsa ortam değişkeni kazanır.
-Kod içinde bir ayara `settings.model_name` gibi erişilir; hiçbir yerde sabit (hard-coded) değer yoktur.
+Ayarlar iki yerden okunur: proje kokundeki `.env` dosyasindan ve isletim sistemi ortam
+degiskenlerinden. Ayni ayar hem `.env`'de hem ortam degiskeninde varsa ortam degiskeni kazanir.
+Kod icinde bir ayara `settings.model_name` gibi erisilir; hicbir yerde sabit (hard-coded) deger yoktur.
 """
 
 from functools import lru_cache
@@ -10,42 +10,42 @@ from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-# Proje kök klasörü: bu dosya backend/app/config.py olduğu için iki üst klasör (parents[2]) kök olur.
-# Böylece uvicorn backend/ içinden başlatılsa bile kökteki .env dosyası bulunur.
+# Proje kok klasoru: bu dosya backend/app/config.py oldugu icin iki ust klasor (parents[2]) kok olur.
+# Boylece uvicorn backend/ icinden baslatilsa bile kokteki .env dosyasi bulunur.
 _ROOT = Path(__file__).resolve().parents[2]
 
 
 class Settings(BaseSettings):
-    # env_file: okunacak .env dosyaları (önce kökteki, yoksa çalışılan klasördeki).
-    # extra="ignore": .env içinde burada tanımlı olmayan değişkenler olsa bile hata verme.
+    # env_file: okunacak .env dosyalari (once kokteki, yoksa calisilan klasordeki).
+    # extra="ignore": .env icinde burada tanimli olmayan degiskenler olsa bile hata verme.
     model_config = SettingsConfigDict(env_file=(_ROOT / ".env", ".env"), extra="ignore")
 
-    # Claude API anahtarı. .env içinde ANTHROPIC_API_KEY=... olarak yazılır. Boşsa gerçek model çalışmaz.
+    # Claude API anahtari. .env icinde ANTHROPIC_API_KEY=... olarak yazilir. Bossa gercek model calismaz.
     anthropic_api_key: str = ""
-    # true ise gerçek model yerine hazır örnek verilerle çalışan DemoClient kullanılır (anahtar gerekmez).
+    # true ise gercek model yerine hazir ornek verilerle calisan DemoClient kullanilir (anahtar gerekmez).
     demo_mode: bool = False
-    # Kullanılacak Claude modeli. Haiku 5.5, ders projesi için en ucuz seçenek.
+    # Kullanilacak Claude modeli. Haiku 5.5, ders projesi icin en ucuz secenek.
     model_name: str = "claude-haiku-5-5"
-    # Tek bir model çağrısında üretilebilecek en fazla çıktı token'ı (uzunluk sınırı).
+    # Tek bir model cagrisinda uretilebilecek en fazla cikti token'i (uzunluk siniri).
     max_tokens: int = 12000
-    # Aynı anda en fazla kaç model çağrısı yapılabilir (büyük sistemlerde parçalar paralel çalışır).
+    # Ayni anda en fazla kac model cagrisi yapilabilir (buyuk sistemlerde parcalar paralel calisir).
     max_parallel: int = 8
-    # Model geçersiz/kurallara aykırı çıktı verirse aynı aşama için en fazla kaç kez yeniden sorulur.
+    # Model gecersiz/kurallara aykiri cikti verirse ayni asama icin en fazla kac kez yeniden sorulur.
     max_retries: int = 2
-    # SQLite veritabanı dosyasının yolu (klasörü yoksa storage.py oluşturur).
+    # SQLite veritabani dosyasinin yolu (klasoru yoksa storage.py olusturur).
     database_path: str = "data/app.db"
-    # CWE ve ASVS CSV dosyalarının bulunduğu klasör (backend/ klasörüne göre).
+    # CWE ve ASVS CSV dosyalarinin bulundugu klasor (backend/ klasorune gore).
     knowledge_base_dir: str = "knowledge_base"
-    # PDF raporunda Türkçe karakterleri göstermek için gereken DejaVu yazı tiplerinin klasörü
-    # (Docker imajında fonts-dejavu-core paketiyle bu yola kurulur).
+    # PDF raporunda Turkce karakterleri gostermek icin gereken DejaVu yazi tiplerinin klasoru
+    # (Docker imajinda fonts-dejavu-core paketiyle bu yola kurulur).
     pdf_font_dir: str = "/usr/share/fonts/truetype/dejavu"
-    # API'ye tarayıcıdan istek atmasına izin verilen arayüz adresleri (CORS):
-    # 5173 = Vite geliştirme sunucusu, 8080 = Docker'daki nginx.
+    # API'ye tarayicidan istek atmasina izin verilen arayuz adresleri (CORS):
+    # 5173 = Vite gelistirme sunucusu, 8080 = Docker'daki nginx.
     cors_origins: list[str] = ["http://localhost:5173", "http://localhost:8080"]
 
 
 @lru_cache
 def get_settings() -> Settings:
-    # lru_cache sayesinde Settings yalnızca ilk çağrıda oluşturulur (.env bir kez okunur).
-    # Bu yüzden .env değiştirildiğinde backend'in yeniden başlatılması gerekir.
+    # lru_cache sayesinde Settings yalnizca ilk cagrida olusturulur (.env bir kez okunur).
+    # Bu yuzden .env degistirildiginde backend'in yeniden baslatilmasi gerekir.
     return Settings()
