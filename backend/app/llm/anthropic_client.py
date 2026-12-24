@@ -16,10 +16,10 @@ class AnthropicClient:
 
     def complete(self, system: str, messages: list[dict]) -> LLMResponse:
         """Modele tek bir istek gonderir ve cevabi LLMResponse olarak dondurur."""
-        response = self._client.messages.create(
+        response = self._client.messages.create(  #istegin gercekten gonderildigi bolum. ucret burada olusur.
             model=self.model,
             max_tokens=self.max_tokens,  # cevabin en fazla uzunlugu
-            system=system,  # modelin rolu/kurallari
+            system=system,  # modelin rolu/kurallari Modelin rolu ve kalici kurallari (prompts.py 19-25)
             messages=messages,  # konusma (kullanici istemi, gerekirse onceki cevap ve duzeltme istegi)
             # Bu islem sablonlu JSON uretimi. Dusunme adimi bazi cagrilarda token sinirini tuketip
             # ciktiyi yarim birakiyordu; kapatmak hem sureyi hem maliyeti dusurur.
